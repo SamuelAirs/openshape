@@ -199,7 +199,7 @@ Connect.**
 - **App Store:** 0.3.3, live. **TestFlight:** build 72 (0.4.0 from
   `polish` `7fea2ac`, 2026-11-14), which still shows the Scan tab: for
   testing only, never for review.
-- **`polish`** (pushed): 0.4.0 as it will be tagged. `main` (`80509c3`,
+- **`polish`** (pushed to GitHub): 0.4.0 as it will be tagged. `main` (`80509c3`,
   the `v0.3.3` commit) is merged in, so `main` can fast-forward to it.
 - **`parked/unverified-outline-2026-11-17`** (this PC only, one commit,
   `c274748`): not in 0.4.0; see "Left out" below.
@@ -228,7 +228,7 @@ Connect.**
    app's own reading. All 18 screenshots and the purchase review picture
    were made again from this code; the captioned set
    (`docs/appstore/captioned/`) is nine per size in the listing's order.
-4. `(the commit after `d5b666c`)` **The listing and the documents.** docs/APP_STORE.md: the
+4. `400b856` **The listing and the documents.** docs/APP_STORE.md: the
    description with a MEASURE section (3,977 of 4,000 characters; the other
    sections shortened, listed in its notes), the promotional text, the
    keywords (`ruler,level` for `knob,clip`), What's New, the beta
@@ -265,9 +265,14 @@ documents).**
   from then on nothing that opens a window was started. It is owed
   before the tag.
 
-**CI.** One push of `polish` on 2026-12-19 (no `[testflight]`, not `main`)
-starts one CI run (Windows and macOS compile) and one iPad archive build
-without an upload. Results: not in yet when this was written.
+**CI.** One push of `polish` on 2026-12-19 (`400b856`; no `[testflight]`,
+not `main`) started two runs, both green: **CI #79** (Windows 19.7 min
+and macOS 8.1 min, compile only) and **iPad #73** (40.6 min, the iOS
+libraries built again because their cache had expired; the unsigned
+archive, 66 MB, iOS 17+, iPhone and iPad, Xcode 27.2 with the iOS 27.2
+SDK; **License gate: PASS (15/15)**; "Upload to TestFlight" skipped, so
+nothing new is on TestFlight). The commit after it changes only this
+page, which starts no run. The tag's build will get a number above 73.
 
 **Not verified: any device.** Sam's notes (`DuoApps/FoldForm/FoldForm
 tests.md` in his vault, read on 2026-12-19) have no tick on any 0.4.0
