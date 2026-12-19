@@ -183,6 +183,35 @@ on the owner's App Store Connect steps above.
 
 ## Handoff: where we left off
 
+### Session report (2026-11-14): FoldForm 0.3.3 in place of 0.3.2
+
+**Why.** On build 68 (0.4.0) Sam recorded his basket: a slot's walls would
+not move ("Making a hole bigger doesn't work") and the view zoomed back out
+at every tap ("the view keeps zooming way out"). Both faults are in 0.3.2
+(build 67, tagged, not yet submitted): its own "hole made larger" fails on
+a hollow part. Sam: "Yes wait for 0.3.3". Build 67 does not go to Apple.
+
+**What 0.3.3 is.** `v0.3.2` plus the fixes from `polish` `2456a95` that are
+not Measure: walls that run along one axis move locally
+(`geom::offsetFaces` -> `moveWallsLocally`; the general offset is the
+fallback, never for a body with a closed void, TD-182); a hold on a wall
+takes that hole's walls only (`geom::connectedFaces`); the reveal zooms out
+at most 1.5x, else only slides the arrow in (`revealKeepClear`,
+`arrowRect`); preview refusals log their reason. Photo's Part height stays
+in 0.4.0. docs/DEVLOG.md (2026-11-14) and `polish`'s log (2026-11-13,
+night) have the causes.
+
+**Verified on the PC** (branch `release-0.3.3`): 892/892 headless; the whole
+real-UI run 4623/4623 checks in 53 scenarios (18 minutes); the release build against the own OpenCASCADE
+893/893, the package (270 files, license gate PASS) and the test installer (42 checks, none failed); the lambda-capture check (only the known one in `Duo.cpp`).
+**Not tried on a device.**
+
+**Next.** On Sam's "ship 0.3.3": `main` to this branch, push, CI, then the
+tag `v0.3.3`; its iPad run names the App Review build (the vault's Board,
+test list and an Inbox line for the App Store chat carry it). Then his
+round (0.3.2's Gates and the basket's checks) and "submit FoldForm 0.3.3
+with build N" to the App Store chat. Then `polish` takes `main` again.
+
 ### Session report (2026-11-13, night): Sam's basket and Flipper on build 68 (a slot, the zoom, Photo's height)
 
 **The report.** Two screen recordings from build 68 on the Duo's inner

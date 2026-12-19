@@ -1283,3 +1283,15 @@ so the taps and the camera are in one frame; `heightAbove` and
 tap onto the dashed line and hands the height to Part height. Exact on a
 synthetic camera; the real limit is the taps (docs/MEASURE.md): a photo at a
 slant, so the side shows.
+## 2026-11-14 — 0.3.3 from the 0.3.2 tag
+
+Sam's recordings of his basket on build 68 (0.4.0) found two faults that
+0.3.2 has too: the walls of a slot in a hollow part refused every distance
+(`BRepOffset_MakeOffset` returned nothing for the whole basket; walls now
+move locally) and the view zoomed back out to a large selected panel at
+every tap (the reveal now zooms out at most 1.5x, else only slides the
+arrow in). Sam: "Yes wait for 0.3.3": build 67 was not submitted. 0.3.3 is
+`v0.3.2` with those fixes carried from `polish` (`2456a95`) without the
+Photo part (Part height is Measure): one conflict, the reveal's zoom-out,
+which on `polish` also leaves 1:1 (a Measure view). The causes and the
+probes are in `polish`'s log, 2026-11-13 (night).
