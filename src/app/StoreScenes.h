@@ -27,6 +27,17 @@ namespace os::app {
 //   store-home       Home with the projects above and their previews
 //   store-iap        the purchase sheet "Unlimited projects" over Home with
 //                    one project, a sample price (App Review's screenshot)
+//   store-measure-ruler   Measure's Ruler, a length between its jaws, at the
+//                         scale of the device the window stands for
+//   store-measure-photo   Measure's Photo: a plate and a washer beside a
+//                         playing card, a length and a diameter
+//   store-measure-height  Measure's Photo: a block on a sheet of paper, its
+//                         height from the photo (Part height), a length
+//                         along its top
+//
+// The Measure scenes' photos are drawn (a table seen through a camera whose
+// place and lens are known) and written into the run's data folder; the
+// straightened view and every number come from the app.
 QStringList storeSceneNames();
 bool isStoreScene(const QString& name);
 // Builds `name` into the (new, empty) document. "store-home" saves its

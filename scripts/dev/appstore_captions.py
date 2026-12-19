@@ -2,12 +2,14 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The captioned App Store screenshots for 0.3.1 (docs/MARKETING_RENDERS.md,
-piece 3): each of the twelve screenshots in docs/appstore/screenshots/
-(made by appstore_screenshots.sh) under a short caption, on a canvas of the
-same size App Store Connect takes for it (iPhone 6.9" 1320 x 2868, iPad 13"
-2752 x 2064), in the order the listing should show them (only the first
-three show in search results). RGB, no alpha.
+"""The captioned App Store screenshots (docs/MARKETING_RENDERS.md, piece 3;
+since 0.4.0 with Measure's three): each of the eighteen screenshots in
+docs/appstore/screenshots/ (made by appstore_screenshots.sh) under a short
+caption, on a canvas of the same size App Store Connect takes for it
+(iPhone 6.9" 1320 x 2868, iPad 13" 2752 x 2064), in the order the listing
+should show them (only the first three show in search results). RGB, no
+alpha. Pictures of an earlier order (other numbers) are removed from the
+output folder.
 
     python scripts/dev/appstore_captions.py [source folder] [output folder]
 
@@ -40,11 +42,14 @@ BEZEL = (0x1F, 0x23, 0x29)
 # (order, source scene, caption, line under it)
 CAPTIONS = [
     (1, "1-project-box", "Type the size you measured", "Holes that fit M3 screws, with a print allowance"),
-    (2, "3-sketch", "Sketch with your finger", "Constraints, and sizes you type"),
-    (3, "2-key-tag", "Raised text for labels", "Engraved too: push it in"),
-    (4, "5-model-panel", "Change any step later", "Every size stays editable"),
-    (5, "4-construction-plane", "Planes and axes where you need them", "Sketch, mirror and turn around them"),
-    (6, "6-home", "All your projects, with previews", "Unlimited projects with the in-app purchase"),
+    (2, "8-measure-photo", "Measure a part from a photo", "A playing card beside it gives the scale"),
+    (3, "3-sketch", "Sketch with your finger", "Constraints, and sizes you type"),
+    (4, "9-measure-height", "Its height from the same photo", "Tap where it stands on the paper, then its top"),
+    (5, "7-measure-ruler", "A ruler at true size", "Lay a part on the screen and keep its length"),
+    (6, "2-key-tag", "Raised text for labels", "Engraved too: push it in"),
+    (7, "5-model-panel", "Change any step later", "Every size stays editable"),
+    (8, "4-construction-plane", "Planes and axes where you need them", "Sketch, mirror and turn around them"),
+    (9, "6-home", "All your projects, with previews", "Unlimited projects with the in-app purchase"),
 ]
 
 SIZES = {"iphone": (1320, 2868), "ipad": (2752, 2064)}
@@ -116,12 +121,19 @@ def main():
     src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "docs", "appstore", "screenshots")
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "docs", "appstore", "captioned")
     os.makedirs(out, exist_ok=True)
+    made = set()
     for device in SIZES:
         for order, scene, title, line in CAPTIONS:
             shot = Image.open(os.path.join(src, f"{device}-{scene}.png")).convert("RGB")
             name = f"{device}-{order}-{scene.split('-', 1)[1]}.png"
             caption(device, shot, title, line).save(os.path.join(out, name), optimize=True)
+            made.add(name)
             print("made", name)
+    # A picture left from another order would be uploaded twice.
+    for name in sorted(os.listdir(out)):
+        if name.lower().endswith(".png") and name.split("-")[0] in SIZES and name not in made:
+            os.remove(os.path.join(out, name))
+            print("removed", name, "(not in this order)")
     check = os.path.join(ROOT, "scripts", "dev", "check_appstore_screenshots.py")
     sys.exit(subprocess.run([sys.executable, check, out]).returncode)
 

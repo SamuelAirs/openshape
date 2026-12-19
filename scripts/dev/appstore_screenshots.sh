@@ -4,8 +4,9 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 #
 # Makes the App Store screenshots (docs/APP_STORE.md) from the real app:
-# six scenes (src/app/StoreScenes.cpp: a project box, text on a key tag, a
-# sketch, a construction plane, the Model panel, Home) for
+# nine scenes (src/app/StoreScenes.cpp: a project box, text on a key tag, a
+# sketch, a construction plane, the Model panel, Home; Measure's Ruler, a
+# length on a photo, a part's height from a photo) for
 #
 #   iPhone 6.9" (iPhone 16/17/18 Pro Max class): 440 x 956 points at 3x = 1320 x 2868
 #       pixels, portrait, safe areas 62 (Dynamic Island) and 34 (home indicator);
@@ -91,7 +92,8 @@ devices=(
     "iphone|440x956|3|62,0,34,0"
     "ipad|1376x1032|2|24,0,20,0"
 )
-# file name | scene (App Store order: the first ones show in search results)
+# file name | scene (the listing's order is appstore_captions.py's: the
+# first three there show in search results)
 shots=(
     "1-project-box|store-enclosure"
     "2-key-tag|store-text"
@@ -99,6 +101,9 @@ shots=(
     "4-construction-plane|store-planes"
     "5-model-panel|store-history"
     "6-home|store-home"
+    "7-measure-ruler|store-measure-ruler"
+    "8-measure-photo|store-measure-photo"
+    "9-measure-height|store-measure-height"
 )
 
 rm -rf "$rendered"

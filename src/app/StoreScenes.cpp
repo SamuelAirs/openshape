@@ -10,14 +10,31 @@
 #include "geometry/Modeling.h"
 #include "interaction/InteractionController.h"
 #include "interaction/SketchSession.h"
+#include "measure/Homography.h"
+#include "measure/ScanPose.h"
+#include "measure/ScreenScale.h"
 #include "ui/AppController.h"
+#include "ui/MeasureController.h"
+#include "ui/MeasureDevices.h"
 #include "ui/Store.h"
 
+#include <QtCore/QCoreApplication>
 #include <QtCore/QDir>
+#include <QtCore/QElapsedTimer>
+#include <QtCore/QThread>
 #include <QtCore/QUrl>
+#include <QtCore/QVariant>
+#include <QtGui/QGuiApplication>
+#include <QtGui/QImage>
+#include <QtGui/QPainter>
+#include <QtGui/QPainterPath>
+#include <QtQuick/QQuickItem>
+#include <QtQuick/QQuickWindow>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <functional>
 #include <initializer_list>
 #include <memory>
 #include <string>
@@ -493,13 +510,573 @@ void saveAs(ui::AppController& app, const QString& name, const QString& dataDir)
     app.newDocument();
 }
 
+// ---- Measure (docs/MEASURE.md) -------------------------------------------------------------
+//
+// The workspace over the design, as it stands after measuring: the Ruler
+// with its jaws on a length, and Photo on a photo of a part beside a
+// playing card or standing on a sheet of paper. No camera here, so the
+// photo is drawn: the table, the paper and the part seen through a pinhole
+// camera whose place and lens are known, which is all Photo works from
+// (the reference's four corners and the focal length). What the picture
+// shows is then what the app made of it: the straightened view, the
+// camera's height, the part's height, the distances.
+
+constexpr double kStorePi = 3.14159265358979323846;
+
+// The camera over the table: x to the right and y towards the viewer on
+// the table (as the straightened view has them), z up, in millimeters.
+struct TableCamera {
+    Vec3 at;
+    Vec3 right, down, ahead; // unit vectors: the image's x, its y, the view
+    double focalPx = 0;
+    double cx = 0, cy = 0;
+
+    static TableCamera looking(Vec3 from, Vec3 target, double focalPx, int width, int height)
+    {
+        TableCamera c;
+        c.at = from;
+        c.ahead = (target - from).normalized();
+        const Vec3 x{1, 0, 0}, y{0, 1, 0};
+        c.right = (x - c.ahead * x.dot(c.ahead)).normalized();
+        c.down = (y - c.ahead * y.dot(c.ahead) - c.right * y.dot(c.right)).normalized();
+        c.focalPx = focalPx;
+        c.cx = width / 2.0;
+        c.cy = height / 2.0;
+        return c;
+    }
+    QPointF project(Vec3 p) const
+    {
+        const Vec3 d = p - at;
+        const double z = d.dot(ahead);
+        return {cx + focalPx * d.dot(right) / z, cy + focalPx * d.dot(down) / z};
+    }
+    // Where a point above the table shows on the table: further out from
+    // under the camera (what Part height and Height undo).
+    Vec2 seenOnTable(Vec3 p) const
+    {
+        const double k = at.z / (at.z - p.z);
+        return {at.x + (p.x - at.x) * k, at.y + (p.y - at.y) * k};
+    }
+};
+
+// A photo of a table, painted back to front.
+class TablePhoto {
+public:
+    TablePhoto(int width, int height, const TableCamera& camera)
+        : image_(width, height, QImage::Format_RGB32)
+        , camera_(camera)
+    {
+        painter_.begin(&image_);
+        painter_.setRenderHint(QPainter::Antialiasing);
+        painter_.setPen(Qt::NoPen);
+    }
+
+    const TableCamera& camera() const { return camera_; }
+
+    QPolygonF outline(const std::vector<Vec2>& points, double z = 0) const
+    {
+        QPolygonF poly;
+        for (const Vec2& p : points)
+            poly << camera_.project({p.x, p.y, z});
+        return poly;
+    }
+    void fill(const std::vector<Vec2>& points, double z, const QBrush& brush)
+    {
+        painter_.setBrush(brush);
+        painter_.drawPolygon(outline(points, z));
+    }
+
+    // A wooden table top as far as the photo sees.
+    void table()
+    {
+        QLinearGradient wood(0, 0, image_.width(), image_.height());
+        wood.setColorAt(0, QColor(0xCF, 0xAE, 0x86));
+        wood.setColorAt(1, QColor(0xB9, 0x92, 0x68));
+        painter_.fillRect(image_.rect(), wood);
+        // The grain along x, a board every 140 mm.
+        unsigned seed = 7;
+        const auto noise = [&seed] {
+            seed = seed * 1664525u + 1013904223u;
+            return double(seed >> 8) / double(1u << 24);
+        };
+        // Only what lies well in front of the camera (a line behind it
+        // would be projected across the picture).
+        const auto inFront = [this](double y) {
+            for (const double x : {-900.0, 1200.0})
+                if ((Vec3{x, y, 0} - camera_.at).dot(camera_.ahead) < 120)
+                    return false;
+            return true;
+        };
+        painter_.setBrush(Qt::NoBrush);
+        for (double y = -700; y < 1100; y += 4.5) {
+            const double shade = noise(), width = 1.2 + 2.4 * noise();
+            const double wobble = 2.5 * (noise() - 0.5), phase = noise() * 6.28;
+            if (!inFront(y - 3) || !inFront(y + 3))
+                continue;
+            painter_.setPen(QPen(QColor(0x7E, 0x58, 0x34, int(14 + 44 * shade)), width));
+            QPolygonF line;
+            for (double x = -900; x <= 1200; x += 60)
+                line << camera_.project({x, y + wobble * std::sin(x / 170.0 + phase), 0});
+            painter_.drawPolyline(line);
+        }
+        painter_.setPen(QPen(QColor(0x5E, 0x40, 0x24, 110), 3.0));
+        for (double y = -610; y < 1100; y += 140)
+            if (inFront(y))
+                painter_.drawLine(camera_.project({-900, y, 0}), camera_.project({1200, y, 0}));
+        painter_.setPen(Qt::NoPen);
+    }
+
+    // A soft shadow of something `height` tall standing on `foot` (convex),
+    // thrown away from a lamp up to the left behind the camera; `darkness`
+    // (0 to 1) where it is deepest.
+    void shadow(const std::vector<Vec2>& foot, double height, double darkness = 0.36)
+    {
+        const Vec2 thrown{0.42 * height + 1.5, -0.30 * height - 1.0};
+        std::vector<Vec2> points = foot;
+        for (const Vec2& p : foot)
+            points.push_back(p + thrown);
+        const std::vector<Vec2> hull = convexHull(points);
+        const double soft = 1.2 + 0.10 * height;
+        const int layers = 24;
+        const QColor layer(30, 20, 10, std::max(1, int(std::lround(255 * (1 - std::pow(1 - darkness, 1.0 / layers))))));
+        for (int i = 0; i < layers; ++i) {
+            const double a = 2 * kStorePi * i / 8, r = soft * (i / 8 + 0.5) / 3;
+            std::vector<Vec2> moved;
+            for (const Vec2& p : hull)
+                moved.push_back({p.x + r * std::cos(a), p.y + r * std::sin(a)});
+            fill(moved, 0, layer);
+        }
+    }
+
+    // A sheet lying flat (paper, a card).
+    void sheet(const std::vector<Vec2>& corners, const QColor& color)
+    {
+        shadow(corners, 0.4, 0.22);
+        fill(corners, 0, color);
+    }
+
+    // Something with upright sides standing on `foot` (convex, going round
+    // clockwise as seen from above with y towards the viewer): the sides
+    // the camera sees, then the top.
+    void solid(const std::vector<Vec2>& foot, double height, const QColor& color)
+    {
+        shadow(foot, height);
+        const std::size_t n = foot.size();
+        for (std::size_t i = 0; i < n; ++i) {
+            const Vec2 a = foot[i], b = foot[(i + 1) % n];
+            const Vec2 along = b - a;
+            const Vec2 outward{along.y, -along.x}; // clockwise with y down: to the left of the way round
+            const Vec2 middle = (a + b) * 0.5;
+            if (outward.dot(Vec2{camera_.at.x, camera_.at.y} - middle) <= 0)
+                continue;
+            // Lit from the upper left; the side towards the viewer is the darkest.
+            const double length = std::max(1e-9, outward.length());
+            const double lit = 0.5 + 0.5 * ((-0.55 * outward.x - 0.83 * outward.y) / length);
+            const QColor side = color.darker(int(150 - 34 * lit));
+            QPolygonF face;
+            face << camera_.project({a.x, a.y, 0}) << camera_.project({b.x, b.y, 0}) << camera_.project({b.x, b.y, height})
+                 << camera_.project({a.x, a.y, height});
+            painter_.setBrush(side);
+            painter_.setPen(QPen(side, 1.0)); // no hairline gaps between faces
+            painter_.drawPolygon(face);
+        }
+        const QPolygonF top = outline(foot, height);
+        QLinearGradient sheen(top.boundingRect().topLeft(), top.boundingRect().bottomRight());
+        sheen.setColorAt(0, color.lighter(108));
+        sheen.setColorAt(1, color.darker(104));
+        painter_.setPen(QPen(color.darker(112), 1.5));
+        painter_.setBrush(sheen);
+        painter_.drawPolygon(top);
+        painter_.setPen(Qt::NoPen);
+    }
+
+    // A round hole in a top `top` above the table: its wall, and its
+    // floor (or what lies under it) at `floor`.
+    void hole(Vec2 center, double radius, double top, double floor, const QColor& wall, const QColor& under)
+    {
+        QPainterPath rim;
+        rim.addPolygon(outline(circle(center, radius), top));
+        rim.closeSubpath();
+        painter_.save();
+        painter_.setClipPath(rim);
+        painter_.fillPath(rim, wall);
+        painter_.setBrush(under);
+        painter_.drawPolygon(outline(circle(center, radius), floor));
+        painter_.restore();
+    }
+
+    // A ring lying flat (a washer).
+    void ring(Vec2 center, double outer, double inner, const QColor& color)
+    {
+        shadow(circle(center, outer, 24), 1.5, 0.3);
+        QPainterPath path;
+        path.addPolygon(outline(circle(center, outer), 1.5));
+        path.closeSubpath();
+        path.addPolygon(outline(circle(center, inner), 1.5));
+        path.closeSubpath();
+        path.setFillRule(Qt::OddEvenFill);
+        QRadialGradient metal(camera_.project({center.x - outer * 0.4, center.y - outer * 0.4, 1.5}), outer * 9);
+        metal.setColorAt(0, color.lighter(125));
+        metal.setColorAt(1, color.darker(115));
+        painter_.fillPath(path, metal);
+    }
+
+    // The pips of a playing card whose corner (x, y) is at `at`, lying long
+    // side across (as the acceptance run's photo has it).
+    void pips(Vec2 at, double width, double height)
+    {
+        const QColor red(0xC8, 0x2A, 0x2A);
+        const auto diamond = [&](Vec2 c, double size) {
+            fill({{c.x, c.y - size}, {c.x + size * 0.7, c.y}, {c.x, c.y + size}, {c.x - size * 0.7, c.y}}, 0, red);
+        };
+        diamond({at.x + 8, at.y + 9}, 4.0);
+        diamond({at.x + width / 2, at.y + height / 2}, 9.0);
+        diamond({at.x + width - 8, at.y + height - 9}, 4.0);
+    }
+
+    bool save(const QString& file)
+    {
+        // Darker towards the corners, as a phone's lens leaves it.
+        QRadialGradient vignette(image_.width() / 2.0, image_.height() / 2.0, std::hypot(image_.width(), image_.height()) / 2.0);
+        vignette.setColorAt(0.55, QColor(0, 0, 0, 0));
+        vignette.setColorAt(1.0, QColor(0, 0, 0, 46));
+        painter_.fillRect(image_.rect(), vignette);
+        painter_.end();
+        return image_.save(file, "JPG", 93);
+    }
+
+    static std::vector<Vec2> rectangle(double x0, double y0, double x1, double y1)
+    {
+        return {{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}};
+    }
+    static std::vector<Vec2> circle(Vec2 center, double radius, int n = 72)
+    {
+        std::vector<Vec2> points;
+        for (int i = 0; i < n; ++i) {
+            const double a = 2 * kStorePi * i / n;
+            points.push_back({center.x + radius * std::cos(a), center.y + radius * std::sin(a)});
+        }
+        return points;
+    }
+    // A rectangle with rounded corners, going round clockwise (y down).
+    static std::vector<Vec2> rounded(double x0, double y0, double x1, double y1, double r, int steps = 8)
+    {
+        std::vector<Vec2> points;
+        const Vec2 centers[4] = {{x1 - r, y0 + r}, {x1 - r, y1 - r}, {x0 + r, y1 - r}, {x0 + r, y0 + r}};
+        for (int corner = 0; corner < 4; ++corner)
+            for (int i = 0; i <= steps; ++i) {
+                const double a = -kStorePi / 2 + (corner + double(i) / steps) * kStorePi / 2;
+                points.push_back({centers[corner].x + r * std::cos(a), centers[corner].y + r * std::sin(a)});
+            }
+        return points;
+    }
+
+private:
+    static std::vector<Vec2> convexHull(std::vector<Vec2> points)
+    {
+        std::sort(points.begin(), points.end(), [](Vec2 a, Vec2 b) { return a.x < b.x || (a.x == b.x && a.y < b.y); });
+        const auto turn = [](Vec2 o, Vec2 a, Vec2 b) { return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x); };
+        std::vector<Vec2> hull(2 * points.size());
+        std::size_t k = 0;
+        for (std::size_t i = 0; i < points.size(); ++i) {
+            while (k >= 2 && turn(hull[k - 2], hull[k - 1], points[i]) <= 0)
+                --k;
+            hull[k++] = points[i];
+        }
+        for (std::size_t i = points.size() - 1, lower = k + 1; i-- > 0;) {
+            while (k >= lower && turn(hull[k - 2], hull[k - 1], points[i]) <= 0)
+                --k;
+            hull[k++] = points[i];
+        }
+        hull.resize(k > 1 ? k - 1 : k);
+        return hull;
+    }
+
+    QImage image_;
+    QPainter painter_;
+    TableCamera camera_;
+};
+
+// An item of the window by its objectName (through the visual tree, which
+// also reaches what a Loader or a Repeater made).
+QQuickItem* findIn(QQuickItem* item, const QString& name)
+{
+    if (!item)
+        return nullptr;
+    if (item->objectName() == name)
+        return item;
+    for (QQuickItem* child : item->childItems())
+        if (QQuickItem* found = findIn(child, name))
+            return found;
+    return nullptr;
+}
+
+QQuickWindow* appWindow()
+{
+    for (QWindow* w : QGuiApplication::topLevelWindows())
+        if (auto* quick = qobject_cast<QQuickWindow*>(w))
+            return quick;
+    return nullptr;
+}
+
+QQuickItem* windowItem(const QString& name)
+{
+    QQuickWindow* window = appWindow();
+    QQuickItem* item = window ? findIn(window->contentItem(), name) : nullptr;
+    if (!item)
+        OS_LOG(Warning, App) << "store scene: no item " << name.toStdString();
+    return item;
+}
+
+// Measure open on `instrument`, the screen's scale that of the device the
+// window stands for (the table of iPhones and iPads, as on the device once
+// it was checked with a card), with a few measurements kept.
+QQuickItem* openMeasure(ui::AppController& app, const QString& instrument, std::initializer_list<const char*> kept)
+{
+    ui::MeasureController& m = *app.measure();
+    QQuickItem* screen = windowItem(QStringLiteral("measureScreen"));
+    QQuickWindow* window = appWindow();
+    if (!screen || !window)
+        return nullptr;
+    // The instruments an iPhone or an iPad offers (both have ARKit, a
+    // computer has not): Ruler, Level, Photo, Camera.
+    ui::MeasureDevices devices = ui::platformMeasureDevices();
+    devices.arCapabilities = [] { return ui::ArCapabilities{true, false}; };
+    devices.startAr = [](QWindow*, ui::ArMode, const QString&, std::function<void(const ui::ArResult&)>) {};
+    m.setDevices(std::move(devices));
+    QMetaObject::invokeMethod(screen, "open");
+    QMetaObject::invokeMethod(screen, "select", Q_ARG(QVariant, instrument));
+    measure::ScreenDescription device;
+    device.widthPt = window->width();
+    device.heightPt = window->height();
+    device.devicePixelRatio = window->effectiveDevicePixelRatio();
+    device.kind = std::min(device.widthPt, device.heightPt) < 600 ? measure::DeviceKind::Phone : measure::DeviceKind::Tablet;
+    const measure::ScaleEstimate scale = measure::estimateScale(device);
+    if (scale.source != measure::ScaleEstimate::Source::DeviceTable || !m.calibrate(scale.pointsPerMm * 100.0, 100.0))
+        OS_LOG(Warning, App) << "store scene: no scale for a screen of " << device.widthPt << " x " << device.heightPt << " points";
+    for (const QVariant& entry : m.measurements())
+        m.removeMeasurement(entry.toMap().value(QStringLiteral("id")).toString());
+    struct Kept {
+        const char* name;
+        const char* quantity;
+        double value;
+        const char* source;
+    };
+    static const Kept all[] = {
+        {"Shelf depth", "length", 182.5, "Camera"}, {"Bracket", "length", 42.5, "Ruler"}, {"Corner", "angle", 92.5, "Level"},
+        {"Plate", "length", 120.0, "Photo"},        {"Washer", "length", 30.0, "Photo"},  {"Block height", "length", 45.0, "Photo"},
+        {"Block length", "length", 110.0, "Photo"},
+    };
+    for (const char* name : kept)
+        for (const Kept& k : all)
+            if (qstrcmp(name, k.name) == 0
+                && m.addMeasurement(QString::fromLatin1(k.quantity), k.value, QString::fromLatin1(k.source), QString::fromLatin1(k.name))
+                       .isEmpty())
+                OS_LOG(Warning, App) << "store scene: could not keep " << k.name;
+    return screen;
+}
+
+// Photo given the drawn photo `file`, its reference's corners in it
+// (clockwise from the top left, the long side first) and its lens,
+// straightened. Returns the Photo screen (null when something failed).
+QQuickItem* straightenPhoto(ui::AppController& app, const QString& file, const QString& reference, const std::array<QPointF, 4>& corners,
+                            double focal35mm)
+{
+    ui::MeasureController& m = *app.measure();
+    QQuickItem* photo = windowItem(QStringLiteral("measurePhoto"));
+    if (!photo)
+        return nullptr;
+    QMetaObject::invokeMethod(photo, "resetForTest");
+    m.clearPhotoViews();
+    m.clearPhoto();
+    m.loadPhoto(QUrl::fromLocalFile(file), focal35mm);
+    bool ok = m.waitForPhoto(30000) && !m.photoUrl().isEmpty() && m.setReference(reference);
+    for (int i = 0; ok && i < 4; ++i)
+        m.setCorner(i, corners[std::size_t(i)].x(), corners[std::size_t(i)].y());
+    ok = ok && m.straighten() && m.waitForPhoto(30000) && !m.straightUrl().isEmpty() && m.straightMmPerPixel() > 0;
+    if (!ok) {
+        OS_LOG(Warning, App) << "store scene: the photo was not straightened (" << m.photoError().toStdString() << ")";
+        return nullptr;
+    }
+    return photo;
+}
+
+// A tap on the straightened photo where the table's point `mm` shows.
+void tapPhoto(ui::AppController& app, QQuickItem* photo, Vec2 mm)
+{
+    const ui::MeasureController& m = *app.measure();
+    const QPointF pixel((mm.x - m.straightOriginMm().x()) / m.straightMmPerPixel(), (mm.y - m.straightOriginMm().y()) / m.straightMmPerPixel());
+    QMetaObject::invokeMethod(photo, "addPoint", Q_ARG(QVariant, QVariant::fromValue(pixel)));
+}
+
+// The straightened photo zoomed (as with two fingers) so that the table
+// from `from` to `to` (mm) fills the view.
+void zoomPhoto(ui::AppController& app, Vec2 from, Vec2 to)
+{
+    const ui::MeasureController& m = *app.measure();
+    QQuickItem* view = windowItem(QStringLiteral("photoStraightView"));
+    if (!view)
+        return;
+    if (view->width() <= 0 || view->height() <= 0) {
+        OS_LOG(Warning, App) << "store scene: the straightened photo's view has no size yet";
+        return;
+    }
+    const double mmpp = m.straightMmPerPixel();
+    const QPointF a((from.x - m.straightOriginMm().x()) / mmpp, (from.y - m.straightOriginMm().y()) / mmpp);
+    const QPointF b((to.x - m.straightOriginMm().x()) / mmpp, (to.y - m.straightOriginMm().y()) / mmpp);
+    const double baseFit = view->property("baseFit").toDouble();
+    if (baseFit <= 0)
+        return;
+    const double zoom = std::min(view->width() / (std::abs(b.x() - a.x()) * baseFit), view->height() / (std::abs(b.y() - a.y()) * baseFit));
+    QMetaObject::invokeMethod(view, "zoomAt", Q_ARG(QVariant, zoom), Q_ARG(QVariant, QVariant::fromValue(QPointF(view->width() / 2, view->height() / 2))),
+                              Q_ARG(QVariant, QVariant::fromValue((a + b) / 2)));
+}
+
+// The layout settled (rows that came with the dimensions) and the photo
+// drawn, then the view on the table from `from` to `to`; the message a
+// measurement left ("Part height ...", gone after two seconds) is not part
+// of the scene.
+void showPhoto(ui::AppController& app, Vec2 from, Vec2 to)
+{
+    QElapsedTimer timer;
+    timer.start();
+    while (timer.elapsed() < 300) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+        QThread::msleep(5);
+    }
+    zoomPhoto(app, from, to);
+    if (QQuickItem* toast = windowItem(QStringLiteral("measureToast")))
+        toast->setVisible(false);
+}
+
+QString photoFile(const QString& dataDir, const char* name)
+{
+    const QString dir = dataDir.isEmpty() ? QDir::tempPath() : dataDir;
+    QDir().mkpath(dir);
+    return dir + QLatin1Char('/') + QString::fromLatin1(name);
+}
+
+constexpr int kPhotoWidth = 3200, kPhotoHeight = 2400;
+constexpr double kPhotoLens35mm = 24.0; // an iPhone's main camera
+
+// The Ruler: a length between the jaws, read off the scale at true size
+// (a bracket's 42.5 mm on a phone; an iPad's long side takes the shelf's
+// 182.5 mm).
+void measureWithRuler(ui::AppController& app)
+{
+    const QQuickWindow* window = appWindow();
+    const bool tablet = window && std::min(window->width(), window->height()) >= 600;
+    if (!(tablet ? openMeasure(app, QStringLiteral("ruler"), {"Corner", "Bracket", "Shelf depth"})
+                 : openMeasure(app, QStringLiteral("ruler"), {"Shelf depth", "Corner", "Bracket"})))
+        return;
+    if (QQuickItem* ruler = windowItem(QStringLiteral("measureRuler"))) {
+        ruler->setProperty("mode", QStringLiteral("length"));
+        ruler->setProperty("jawA", 0.0);
+        ruler->setProperty("jawB", tablet ? 182.5 : 42.5);
+    }
+}
+
+// Photo: a printed plate and a washer beside a playing card; the plate's
+// length along its near edge on the table, the washer's diameter.
+void measurePlatePhoto(ui::AppController& app, const QString& dataDir)
+{
+    if (!openMeasure(app, QStringLiteral("photo"), {"Washer", "Plate"}))
+        return;
+    const measure::Reference card = measure::cardReference();
+    const double cardW = card.widthMm, cardH = card.heightMm;
+    const double focal = measure::focalPxFrom35mm(kPhotoLens35mm, kPhotoWidth, kPhotoHeight);
+    // The card's top left corner is the table's origin.
+    const TableCamera camera = TableCamera::looking({66, 238, 330}, {70, 64, 0}, focal, kPhotoWidth, kPhotoHeight);
+    TablePhoto picture(kPhotoWidth, kPhotoHeight, camera);
+    picture.table();
+    picture.sheet(TablePhoto::rounded(0, 0, cardW, cardH, 3.2), QColor(0xFA, 0xFB, 0xFD));
+    picture.pips({0, 0}, cardW, cardH);
+    // The plate: 120 x 36 mm, 4 mm thick, two 8 mm holes.
+    const double px0 = 24, py0 = 78, px1 = 144, py1 = 114, thick = 4;
+    const QColor teal(0x2F, 0x9C, 0x8E);
+    picture.solid(TablePhoto::rounded(px0, py0, px1, py1, 4), thick, teal);
+    for (const double x : {px0 + 14, px1 - 14})
+        picture.hole({x, (py0 + py1) / 2}, 4, thick, 0, teal.darker(165), QColor(0x8A, 0x68, 0x44));
+    // The washer: 30 mm across.
+    const Vec2 washer{134, 32};
+    picture.ring(washer, 15, 7.5, QColor(0xA4, 0xAB, 0xB4));
+    const QString file = photoFile(dataDir, "store-plate.jpg");
+    if (!picture.save(file)) {
+        OS_LOG(Warning, App) << "store scene: could not write " << file.toStdString();
+        return;
+    }
+    const std::array<QPointF, 4> corners{camera.project({0, 0, 0}), camera.project({cardW, 0, 0}), camera.project({cardW, cardH, 0}),
+                                         camera.project({0, cardH, 0})};
+    QQuickItem* photo = straightenPhoto(app, file, QStringLiteral("card"), corners, kPhotoLens35mm);
+    if (!photo)
+        return;
+    photo->setProperty("mode", QStringLiteral("distance"));
+    tapPhoto(app, photo, {px0, py1}); // the near edge where it meets the table (its corners are rounded: the edge's line)
+    tapPhoto(app, photo, {px1, py1});
+    photo->setProperty("mode", QStringLiteral("circle"));
+    for (const double degrees : {200.0, 320.0, 80.0})
+        tapPhoto(app, photo, {washer.x + 15 * std::cos(degrees * kStorePi / 180), washer.y + 15 * std::sin(degrees * kStorePi / 180)});
+    QMetaObject::invokeMethod(photo, "select", Q_ARG(QVariant, 0)); // the length is the one read out
+    showPhoto(app, {-30, -22}, {172, 144});
+}
+
+// Photo: a block standing on a sheet of Letter paper. Height, from where an
+// upright edge meets the paper to its top, becomes the Part height, and the
+// length along the top then reads true.
+void measureBlockPhoto(ui::AppController& app, const QString& dataDir)
+{
+    if (!openMeasure(app, QStringLiteral("photo"), {"Block length", "Block height"}))
+        return;
+    const measure::Reference paper = measure::letterReference();
+    const double paperW = paper.widthMm, paperH = paper.heightMm;
+    const double focal = measure::focalPxFrom35mm(kPhotoLens35mm, kPhotoWidth, kPhotoHeight);
+    // The paper's top left corner is the table's origin; the phone held in
+    // front of it, about 34 cm up.
+    const TableCamera camera = TableCamera::looking({paperW / 2 + 6, paperH + 78, 340}, {paperW / 2, paperH / 2 - 6, 0}, focal, kPhotoWidth,
+                                                    kPhotoHeight);
+    TablePhoto picture(kPhotoWidth, kPhotoHeight, camera);
+    picture.table();
+    picture.sheet(TablePhoto::rectangle(0, 0, paperW, paperH), QColor(0xF7, 0xF8, 0xFA));
+    // The block: 110 x 70 mm, 45 mm tall, two pockets in its top.
+    const double bx0 = 85, by0 = 68, bx1 = 195, by1 = 138, tall = 45;
+    const QColor orange(0xF2, 0x8C, 0x28);
+    picture.solid(TablePhoto::rectangle(bx0, by0, bx1, by1), tall, orange);
+    for (const double x : {bx0 + 28, bx1 - 28})
+        picture.hole({x, (by0 + by1) / 2}, 10, tall, tall - 8, orange.darker(170), orange.darker(128));
+    const QString file = photoFile(dataDir, "store-block.jpg");
+    if (!picture.save(file)) {
+        OS_LOG(Warning, App) << "store scene: could not write " << file.toStdString();
+        return;
+    }
+    const std::array<QPointF, 4> corners{camera.project({0, 0, 0}), camera.project({paperW, 0, 0}), camera.project({paperW, paperH, 0}),
+                                         camera.project({0, paperH, 0})};
+    QQuickItem* photo = straightenPhoto(app, file, QStringLiteral("letter"), corners, kPhotoLens35mm);
+    if (!photo)
+        return;
+    ui::MeasureController& m = *app.measure();
+    if (std::abs(m.cameraHeightMm() - camera.at.z) > 1.0)
+        OS_LOG(Warning, App) << "store scene: the camera's height came out as " << m.cameraHeightMm() << " mm, not " << camera.at.z;
+    // The length along the top's far edge first, then the height at the
+    // near left corner: Part height takes it, and the length reads true.
+    photo->setProperty("mode", QStringLiteral("distance"));
+    tapPhoto(app, photo, camera.seenOnTable({bx0, by0, tall}));
+    tapPhoto(app, photo, camera.seenOnTable({bx1, by0, tall}));
+    photo->setProperty("mode", QStringLiteral("height"));
+    tapPhoto(app, photo, {bx0, by1});
+    tapPhoto(app, photo, camera.seenOnTable({bx0, by1, tall}));
+    if (std::abs(m.edgeHeightMm() - tall) > 0.2)
+        OS_LOG(Warning, App) << "store scene: the block's height came out as " << m.edgeHeightMm() << " mm, not " << tall;
+    showPhoto(app, {-8, -12}, {paperW + 8, paperH + 12});
+}
+
 } // namespace
 
 QStringList storeSceneNames()
 {
-    return {QStringLiteral("store-enclosure"), QStringLiteral("store-text"), QStringLiteral("store-planes"),
-            QStringLiteral("store-sketch"),    QStringLiteral("store-history"), QStringLiteral("store-home"),
-            QStringLiteral("store-iap")};
+    return {QStringLiteral("store-enclosure"),     QStringLiteral("store-text"),          QStringLiteral("store-planes"),
+            QStringLiteral("store-sketch"),        QStringLiteral("store-history"),       QStringLiteral("store-home"),
+            QStringLiteral("store-iap"),           QStringLiteral("store-measure-ruler"), QStringLiteral("store-measure-photo"),
+            QStringLiteral("store-measure-height")};
 }
 
 bool isStoreScene(const QString& name)
@@ -573,6 +1150,12 @@ bool runStoreScene(ui::AppController& app, const QString& name, const QString& d
             app.offerUnlock();
         if (!app.purchaseVisible() || app.purchasePrice().isEmpty())
             OS_LOG(Warning, App) << "store scene: the purchase sheet did not open with its price";
+    } else if (name == QLatin1String("store-measure-ruler")) {
+        measureWithRuler(app);
+    } else if (name == QLatin1String("store-measure-photo")) {
+        measurePlatePhoto(app, dataDir);
+    } else if (name == QLatin1String("store-measure-height")) {
+        measureBlockPhoto(app, dataDir);
     }
     (void)b.ix().waitForPreview();
     return true;
