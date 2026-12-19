@@ -1,9 +1,9 @@
 # Project status
 
-_Last updated: 2026-11-13 (FoldForm 0.3.2 is tagged; this branch, `polish`,
-is 0.4.0 with Measure; a new lead engineer). New here? Read the latest
-session report under "Handoff" first; "Blockers" below is the launch's
-history._
+_Last updated: 2026-12-19 (FoldForm 0.3.3 is on the App Store; this
+branch, `polish`, is 0.4.0 with Measure and without Scan, ready to tag and
+not tagged). New here? Read the latest session report under "Handoff"
+first; "Blockers" below is the launch's history._
 
 ## Blockers: waiting on the owner
 
@@ -178,10 +178,182 @@ Milestones 3 and 5 mostly done; v0.2.0 published (2026-09-27); v0.3.0 tagged
 and released on GitHub (2026-10-31).** The
 universal iPhone/iPad app runs on the owner's devices through TestFlight;
 since 2026-10-30 it is built with the iOS 27.1 SDK for the iPhone Duo. A
-free App Store release with an in-app purchase (FoldForm 0.3.0) waits
-on the owner's App Store Connect steps above.
+free App Store release with an in-app purchase (FoldForm 0.3.0) went out
+on 2026-11-06; **0.3.3 is the version on the App Store, and 0.4.0
+(Measure) is ready on `polish`, waiting for the owner's word to tag**
+(session report of 2026-12-19).
 
 ## Handoff: where we left off
+
+### Session report (2026-12-19): 0.4.0 ready to tag, with Measure and without Scan
+
+**The ask.** Sam, through the chat that is wrapping up his projects (his
+"Go" of 2026-12-19): Measure's tools are "really good"; the one "where you
+take a bunch of pictures and then the app is supposed to build it" (Scan)
+is "not really working" and is dropped; then clean up and get an update
+out. This session did everything up to the release tag and stopped there.
+**Nothing is tagged, submitted, published or written to App Store
+Connect.**
+
+**Where things are.**
+- **App Store:** 0.3.3, live. **TestFlight:** build 72 (0.4.0 from
+  `polish` `7fea2ac`, 2026-11-14), which still shows the Scan tab: for
+  testing only, never for review.
+- **`polish`** (pushed): 0.4.0 as it will be tagged. `main` (`80509c3`,
+  the `v0.3.3` commit) is merged in, so `main` can fast-forward to it.
+- **`parked/unverified-outline-2026-11-17`** (this PC only, one commit,
+  `c274748`): not in 0.4.0; see "Left out" below.
+
+**What changed, commit by commit.**
+1. `1c30835` **`main` (0.3.3) merged into `polish`**: documents only
+   (CHANGELOG, this page, APP_STORE, DEVLOG, MANUAL_TESTS, TECHNICAL_DEBT;
+   CMakeLists keeps 0.4.0); nothing under `src/` or `tests/` changed,
+   because `polish` already had 0.3.3's fixes.
+2. `d70af10` **Scan parked.** `MeasureController::scanOffered` (false;
+   `src/ui/MeasureController.h`, `scanOffered_`) decides whether Measure
+   shows the Scan tab, and nothing in the app turns it on. The engine
+   (`src/measure/Scan*`, `src/ui/MeasureScan.cpp`, `ScanPreview.*`, `qml/MeasureScan.qml`), its tests and
+   docs/SCAN.md stay, marked parked; the acceptance scenarios `measurescan`
+   and `measurecamerascreen` first check that no tab shows (desktop and
+   phone), then switch it on for the run (`setScanOffered`) so the parked
+   code is still exercised. Scan is out of what users read (the
+   changelog, the user guide, the help card); MEASURE.md, IPAD.md, the
+   manual tests and SCAN.md say it is parked. Bringing it back is
+   `scanOffered_ = true` and those texts. CHANGELOG: `## 0.4.0
+   (2026-12-19)`.
+3. `d5b666c` **Store screenshots.** Three Measure scenes in
+   `src/app/StoreScenes.cpp` (`store-measure-ruler`, `-photo`, `-height`):
+   their photos are drawn by the scene (a table through a pinhole camera),
+   and the straightened view, the camera's height and every number are the
+   app's own reading. All 18 screenshots and the purchase review picture
+   were made again from this code; the captioned set
+   (`docs/appstore/captioned/`) is nine per size in the listing's order.
+4. `(the commit after `d5b666c`)` **The listing and the documents.** docs/APP_STORE.md: the
+   description with a MEASURE section (3,977 of 4,000 characters; the other
+   sections shortened, listed in its notes), the promotional text, the
+   keywords (`ruler,level` for `knob,clip`), What's New, the beta
+   description, What to Test and the review notes (what the camera is for,
+   a one-minute Measure test), the screenshots' section, a 0.4.0 note in
+   "Submitting". docs/LAUNCH_CHECKLIST.md opens with 0.4.0's steps; the
+   README lists Measure; BUILDING.md names the nine scenes; this page.
+5. **The App Store tool** (`C:\Users\ayers\AppStoreTool\apps\foldform.toml`,
+   its own repository, committed there by name): version 0.4.0, the texts
+   word for word from APP_STORE.md, eighteen screenshots, no build number.
+   `asc.py check --app foldform`: "listing matches its docs and the
+   FoldForm markers; limits OK". Dry runs (reads only): `new-version`
+   would make 0.4.0 with manual release (one write); `plan listing` and
+   `plan screenshots` stop at "no editable iOS version: create version
+   0.4.0", as they must until that version exists, so their before/after
+   for the texts and pictures has not been seen yet.
+
+**Verified on the PC (2026-12-19, the code of `d5b666c`; later commits are
+documents).**
+- Headless suite: 1005/1005 (`ctest -LE gui`, after a build of every
+  target, warnings as errors).
+- The whole real-UI run: 6103/6103 checks in 63 scenarios, exit 0, 26 minutes (`OpenShape.exe --acceptance`; Measure's scenarios: `measure` 444/444, `measurescan` 87/87, `measurecamerascreen` 28/28, `measurephotoviews` 243/243, `measureautooutline` 58/58, `measurelevelcal` 131/131, `measuredesign` 113/113, `projectmeasurements` 238/238).
+- `check_lambda_captures.py`: only the known report in `Duo.cpp`.
+- `appstore_screenshots.sh`: 18 screenshots and the review picture, "0
+  problem(s) in 18 file(s)"; every picture looked at.
+  `check_appstore_texts.py`: 13 of 13 within Apple's limits.
+- `doc_screenshots.sh`: the README's and the guide's nine pictures retaken
+  (the ruler button, 1:1 and Trace now show), each looked at (TD-55).
+- **Not run: the Windows release check** (BUILDING.md, "Before tagging a
+  release", step 4: the release build against the own OpenCASCADE, its
+  headless suite, the package, the installer and `test-installer.ps1`).
+  Sam was working at the PC and asked, through the coordinator, for
+  FoldForm's runs on his desktop to stop ("it keeps stealing my mouse");
+  from then on nothing that opens a window was started. It is owed
+  before the tag.
+
+**CI.** One push of `polish` on 2026-12-19 (no `[testflight]`, not `main`)
+starts one CI run (Windows and macOS compile) and one iPad archive build
+without an upload. Results: not in yet when this was written.
+
+**Not verified: any device.** Sam's notes (`DuoApps/FoldForm/FoldForm
+tests.md` in his vault, read on 2026-12-19) have no tick on any 0.4.0
+Measure box, and every 0.4.0 build is "Not tried on a device" there; his
+"really good" is his word to the coordinator. Fold, Level and Camera
+(ARKit) in particular have no recorded verdict.
+
+**Decided without Sam (each can be undone in a file).**
+- **Fold, Level and Camera ship, unlabelled.** They are part of what he
+  called really good, and nothing recorded says one fails. They can be
+  checked on build 72 before the tag (same code); if one fails, hiding it
+  is a switch like Scan's and costs no extra build then. The description
+  gives the three one line, which can go without a new build.
+- **The debt weighed, none fixed** (none is small and safe): TD-176 (a
+  playing card's size is known to about 0.5 mm), TD-177 (a set of photo
+  views lasts for the session), TD-183 (Height needs the photo's lens data
+  and is as good as the taps) are in What to Test as known limits; TD-178
+  (Find outline, measured on synthetic photos only) is not advertised in
+  the listing; TD-165 (the keypad on the Duo's inner display turned tall)
+  is as in 0.3.3.
+- **The Measure screenshots show drawn photos**, not ones a phone took
+  (TD-95, docs/APP_STORE.md "Screenshots" says how to replace them).
+- **The keywords** gained `ruler,level` and lost `knob,clip`; the
+  screenshots' order puts measure-photo second.
+
+**Left out: `parked/unverified-outline-2026-11-17`** (`c274748`, 18 files,
++377/-15, made unasked by a chat on 2026-11-17, its full test run cut
+short). It would add to Photo's Find outline: a part lying on a sheet
+whose size is typed in (not only a card, A4 or Letter), ruled lines on the
+paper ignored, and a hover fix. Sam decides: keep it (merge after 0.4.0,
+with the suites run) or delete the branch.
+
+**0.4.0: the owner's check of the tag's build (ten minutes; iPhone, the
+last line on the Duo).**
+1. Measure (the ruler button in the top bar): the tabs are Ruler, Level,
+   Photo and Camera. No Scan.
+2. Ruler: Check with a card (a playing card), then the jaws on a ruler or
+   a part you know: right to about half a millimeter. Keep.
+3. Level: flat on a table, then standing on its edge: near 0, and HELD
+   when still.
+4. Photo: a playing card beside a flat part, Take photo (iOS asks for the
+   camera once), Straighten, Distance on a size you know: right to about a
+   millimeter.
+5. Photo, a thick part on a sheet of paper: Height, its foot, its top; the
+   Part height fills in.
+6. Camera: two points on the table against a tape measure.
+7. In a design: tap a face, the ruler button in the value box, measure,
+   Use: the value is typed.
+8. An old thing: New project, Box, push a face, File, Export STL: the
+   share sheet.
+9. On the Duo: Fold reads the hinge's angle; the Ruler runs across the
+   opened display.
+
+**Next, each on Sam's word. One more iOS build: the tag's.**
+1. (Optional, no build) Level, Camera and Fold on build 72.
+2. **The Windows release check, owed** (BUILDING.md, "Before tagging a
+   release", step 4; about half an hour; it opens windows, so when Sam is
+   not at the PC). It matters because the tag also publishes the Windows
+   release, and that run's GitHub release carries the iOS sources file the
+   App Store build needs.
+3. **Tag.** If the day is not 2026-12-19, change the date in CHANGELOG's
+   `## 0.4.0 (...)` first (a documents-only commit: its push starts no
+   CI). Then `git tag v0.4.0` on `polish`'s head and `git push origin
+   v0.4.0`: **push the tag only**. A push to `main` would upload a
+   second TestFlight build. The tag starts `ipad.yml` (the App Store
+   build, license gate required, uploaded to TestFlight; its notice names
+   the build number) and `release.yml` (the Windows package and the
+   GitHub release, a pre-release for 0.x, with
+   `OpenShape-0.4.0-ios-sources.tar`). Watch with `python
+   scripts/dev/ci_status.py watch v0.4.0`.
+4. **After the tag:** `main` fast-forwards to `polish`, then one commit
+   raises the version (CMakeLists.txt) and adds `## 0.4.1 (unreleased)` to
+   the changelog, with `[skip ci]` in its message so that the push builds
+   nothing (BUILDING.md, "Before tagging a release", step 6). Never put
+   `[skip ci]` on the tagged commit.
+5. Sam's ten minutes on the tag's build (above).
+6. The App Store chat, on Sam's word: `new-version`, `apply listing`,
+   `apply screenshots`, then "submit FoldForm 0.4.0 with build N", once
+   the GitHub release lists the iOS sources file. Release is manual.
+
+**Open questions for Sam.** The parked branch (keep or delete). Whether
+drawn photos in the three Measure screenshots are fine, or he takes real
+ones. A Measure capture for the iPhone Duo set (`docs/appstore/duo/` is
+0.3.1's six), which only his Duo can make. Whether the old local branches
+(`measure*`, `release-0.3.*`, `backup/main-0.4.0-bump`, ten
+`worktree-agent-*`) can go: this session deleted none.
 
 ### Session report (2026-11-14): FoldForm 0.3.3 in place of 0.3.2
 
@@ -1767,7 +1939,7 @@ build, once the coordinator says to push):
 
 ## Tests currently passing
 
-1004/1004 headless (`ctest -LE gui`, 2026-11-13 night, `polish`: Sam's basket, the reveal, Photo's height); 999/999 the same afternoon (branch `polish`: 0.4.0 with Measure, the selection and view fixes and faces moving each their own way; 888/888 the same day for 0.3.2, branch `release-0.3.2`, without Measure; 972/972 on 2026-11-04, `measure`; 859/859 on 2026-11-03, `main` at 0.3.1 with the loading card; 858/858 on 2026-11-02; 855/855 on 2026-11-01; 844/844 for the `v0.3.0` code on 2026-10-31): GTest suites for core, geometry
+1005/1005 headless (`ctest -LE gui`, 2026-12-19, `polish`: 0.4.0 without the Scan tab, the Measure store scenes); 1004/1004 (2026-11-13 night, `polish`: Sam's basket, the reveal, Photo's height); 999/999 the same afternoon (branch `polish`: 0.4.0 with Measure, the selection and view fixes and faces moving each their own way; 888/888 the same day for 0.3.2, branch `release-0.3.2`, without Measure; 972/972 on 2026-11-04, `measure`; 859/859 on 2026-11-03, `main` at 0.3.1 with the loading card; 858/858 on 2026-11-02; 855/855 on 2026-11-01; 844/844 for the `v0.3.0` code on 2026-10-31): GTest suites for core, geometry
 (including text, construction geometry and loft), profiles, sketch model and
 solver (dragging, snapping and connecting), document, commands, project
 files, recovery copies and recent files, UI state, camera, picking, bodies
@@ -1782,7 +1954,7 @@ BRep fuzzing, inputs left untouched), and the interaction
 scripts; the license texts, the license gate's self-test and the iOS
 sources scripts.
 
-`acceptance_gui`: 6082/6082 checks through the real UI in 63 scenarios (2026-11-14, `polish` with Part height's label: 25 minutes); 6081/6081 (2026-11-13 night, `polish` with the basket's fixes, the reveal and Photo's height: 26 minutes); 6071/6072 (2026-11-13 afternoon, `polish` with the Pencil's changes and `main` merged in: 25 minutes; the one failure was a check in `measuredesign` that could not see the view turn, corrected and passed alone 113/113, so 6073 checks now); 6050/6050 in 62 scenarios that morning (26 minutes; ctest's limit for it is 45 minutes since that day, when a run first passed the old 25); 4623/4623 in 53 scenarios, 17 minutes, the same day for 0.3.2; 4452/4452 checks in 51 scenarios
+`acceptance_gui`: 6103/6103 checks through the real UI in 63 scenarios (2026-12-19, `polish` as 0.4.0 will be tagged, Scan's tab gone: 26 minutes); 6082/6082 checks through the real UI in 63 scenarios (2026-11-14, `polish` with Part height's label: 25 minutes); 6081/6081 (2026-11-13 night, `polish` with the basket's fixes, the reveal and Photo's height: 26 minutes); 6071/6072 (2026-11-13 afternoon, `polish` with the Pencil's changes and `main` merged in: 25 minutes; the one failure was a check in `measuredesign` that could not see the view turn, corrected and passed alone 113/113, so 6073 checks now); 6050/6050 in 62 scenarios that morning (26 minutes; ctest's limit for it is 45 minutes since that day, when a run first passed the old 25); 4623/4623 in 53 scenarios, 17 minutes, the same day for 0.3.2; 4452/4452 checks in 51 scenarios
 (2026-11-01, `main` at 0.3.1 with the Duo fixes: 907 s, past ctest's
 old 900 s timeout, now 1500 s)
 (`OpenShape.exe --acceptance <dir>`; names in the log's summary line and
@@ -1793,7 +1965,7 @@ under `src/app/acceptance/`). Build with `-DOPENSHAPE_WARNINGS_AS_ERRORS=ON`
 
 | Platform | Build | Tests | Runs |
 |---|---|---|---|
-| Windows 11 x64 (MSYS2 UCRT64, D3D11), dev build | ✅ | ✅ 999/999 (2026-11-13, `polish`) | ✅ 6050/6050 real-UI checks |
+| Windows 11 x64 (MSYS2 UCRT64, D3D11), dev build | ✅ | ✅ 1005/1005 (2026-12-19, `polish`) | ✅ 6103/6103 real-UI checks |
 | Windows 11 x64, release build (own OCCT) | ✅ | ✅ 583/583 | ✅ packaged app with only System32 on `PATH`; installer tests |
 | GitHub Windows runner (`release.yml`) | ✅ | ✅ | ✅ silent installer test (Release #1) |
 | Linux | ⬜ | ⬜ | ⬜ |

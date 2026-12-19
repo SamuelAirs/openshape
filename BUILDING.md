@@ -184,10 +184,13 @@ desktop there is no File → Share Project…); the `share` scenario puts a
 stub in, and `openin` hands files over the way Qt's iOS delegate does.
 
 **App Store screenshots.** `bash scripts/dev/appstore_screenshots.sh
-[names...]` (docs/APP_STORE.md, section 3) renders the six App Store scenes
+[names...]` (docs/APP_STORE.md, section 3) renders the nine App Store scenes
 (`store-enclosure`, `store-text`, `store-sketch`, `store-planes`,
-`store-history`, `store-home`; `src/app/StoreScenes.cpp`, built with the
-same tools a user taps) for the iPhone 6.9" (`--size 440x956 --dpr 3
+`store-history`, `store-home`, and Measure's `store-measure-ruler`,
+`store-measure-photo`, `store-measure-height`; `src/app/StoreScenes.cpp`,
+built with the same tools a user taps; the Measure scenes' photos are
+drawn by the scene, a table seen through a pinhole camera, and every
+number on them is the app's own reading of that photo) for the iPhone 6.9" (`--size 440x956 --dpr 3
 --safe-area 62,0,34,0`, 1320 x 2868 pixels) and the iPad 13" (`--size
 1376x1032 --dpr 2 --safe-area 24,0,20,0`, 2752 x 2064) into
 `docs/appstore/screenshots/`, plus the in-app purchase's review screenshot
@@ -195,7 +198,9 @@ same tools a user taps) for the iPhone 6.9" (`--size 440x956 --dpr 3
 price $9.99) at the iPhone size into `docs/appstore/iap-review.png`
 (`... iap-review` for it alone; checked with `--review`), then checks them with
 `scripts/dev/check_appstore_screenshots.py` (exact size, no alpha channel,
-not blank); about three minutes. The pictures are rendered into
+not blank); about four minutes. `python scripts/dev/appstore_captions.py`
+then makes the captioned set the listing uses (`docs/appstore/captioned/`,
+nine per size in the listing's order). The pictures are rendered into
 `build/appstore-screenshots/` and copied into `docs/` only when the whole
 set passes the check; interrupting the script (Ctrl+C, closing the terminal,
 killing it) closes the window in progress and starts no further one, and

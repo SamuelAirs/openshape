@@ -1,4 +1,4 @@
-# Launch checklist: what the owner does (FoldForm 0.3.0, build 54)
+# Launch checklist: what the owner does (FoldForm 0.4.0; the launch was 0.3.0, build 54)
 
 The App Store app is **free with every tool for one project**; a one-time
 in-app purchase, **Unlimited Projects** (USD 9.99), unlocks as many
@@ -10,7 +10,41 @@ Connect** (appstoreconnect.apple.com) unless it says otherwise. Apple then
 reviews the app, usually within 24 to 48 hours, and you press Release (or
 let it release itself).
 
-**Where you are (2026-11-13):** 0.3.1 is on the App Store (released
+**Where you are (2026-12-19):** 0.3.3 is on the App Store. **0.4.0**
+(Measure: Ruler, Level, Photo, Camera, and Fold on the Duo; Scan is parked
+and not offered) is ready on the branch `polish` and **not tagged**. What
+is left, in order:
+
+1. **Before the tag, on build 72** (0.4.0, already on TestFlight; the
+   tag's build is the same Measure code without the Scan tab): Level,
+   Camera and, on the Duo, Fold have no recorded check on a device. Two
+   minutes: open each, read one value. If one fails, say so before the
+   tag: taking a tool out is one line (as Scan's was) and costs no extra
+   build then.
+2. **Your word to tag.** The lead first runs the Windows release check on
+   this PC (half an hour; it opens windows, so when you are away from the
+   PC), then tags `v0.4.0` on `polish` (the
+   changelog's 0.4.0 date is 2026-12-19: it changes to the tag's day if
+   that is another day). The tag makes one iOS build and uploads it to
+   TestFlight, and one GitHub release draft; the build number is in the
+   iPad run's record (`python scripts/dev/ci_status.py status v0.4.0`).
+3. **Ten minutes on that build**: the list in PROJECT_STATUS.md, "0.4.0:
+   the owner's check of the tag's build" (the same steps are *What to
+   Test* in APP_STORE.md).
+4. **The listing**, by the App Store chat with its tool, on your word: a
+   new version 0.4.0, the description, promotional text, keywords and
+   What's New of APP_STORE.md, and the nine screenshots per size
+   (`docs/appstore/captioned/`). All of it is in the tool's
+   `apps/foldform.toml` already and was dry-run on 2026-12-19; nothing is
+   written to App Store Connect until you say so. App Privacy stays "Data
+   Not Collected" (the camera is used on the device only).
+5. **"Submit FoldForm 0.4.0 with build N"** to the App Store chat; then
+   Release when Apple approves (manual release).
+
+Still yours alone: an iPhone Duo screenshot of Measure, if you want one in
+the Duo set (`docs/appstore/duo/` is 0.3.1's six and shows no Measure).
+
+**Where you were (2026-11-13):** 0.3.1 is on the App Store (released
 2026-11-06). **0.3.2** (selecting several faces, the view turning all the
 way round, a hole made larger, the Pencil's fixes) is tagged `v0.3.2`; its
 build number and your list to tick are in the vault's
@@ -53,7 +87,7 @@ Duo", steps 7 and 8).
 
 - **Name:** App Information → **Name** `FoldForm: CAD for 3D Printing`
   (29 characters) or plain `FoldForm`; the home screen says FoldForm.
-- **Version:** 0.3.0. **Contact email:** ayers177@gmail.com (also in App
+- **Version:** 0.3.0 (now 0.4.0; each version since is in CHANGELOG.md). **Contact email:** ayers177@gmail.com (also in App
   Review Information).
 - **Price:** the app Free; the purchase USD 9.99.
 - **Where it is sold:** everywhere except **China mainland** and the **27

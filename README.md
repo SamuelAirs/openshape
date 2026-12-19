@@ -20,7 +20,7 @@ FoldForm was called OpenShape: its source code, this repository
 (`openshape`), the Windows program (`OpenShape.exe`) and the project file
 format (`.openshape`) keep that name.
 
-> **Early release (0.3).** FoldForm is young: it does the things below,
+> **Early release (0.4).** FoldForm is young: it does the things below,
 > but expect rough edges. It keeps recovery copies of unsaved work, and bug
 > reports are very welcome.
 
@@ -75,6 +75,18 @@ format (`.openshape`) keep that name.
   edges show their distance, gap or angle.
 - Export STL or 3MF for your slicer (millimeters; 3MF keeps each body a
   separate object).
+
+**Measuring real things** (new in 0.4; [user guide](docs/USER_GUIDE.md#measuring-real-things-measure))
+- On iPhone and iPad, Measure makes the device a measuring tool: a ruler
+  at true size on the screen, a level, sizes from a photo of a part beside
+  a playing card or a sheet of paper (distances, circles, outlines and the
+  part's height) and distances with ARKit; on iPhone Duo also the angle of
+  its fold. On Windows, the ruler, and Photo on an image you open.
+- A measurement goes into the size being typed, into the project as a
+  named value any size accepts (`shelf_depth - 2`), into a sketch at real
+  size, or under the model as the straightened photo.
+- Actual size shows the model 1:1 on the screen, Trace turns a freehand
+  stroke into lines, arcs or a circle, and STL meshes import as bodies.
 
 **Files**
 - `.openshape` project files keep the full history: sketches and steps stay

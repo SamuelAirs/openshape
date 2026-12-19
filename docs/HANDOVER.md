@@ -1,5 +1,11 @@
 # FoldForm: handover (2026-11-03, evening)
 
+**History (noted 2026-12-19).** This page is the state of 2026-11-03. The
+current state is `PROJECT_STATUS.md`'s newest session report (0.3.3 is on
+the App Store; 0.4.0 with Measure is ready on `polish`, not tagged). The
+`CLAUDE.md` named below was removed on 2026-11-19: `PROJECT_STATUS.md` is
+the way in, then `BUILDING.md`.
+
 For whoever continues. Read `CLAUDE.md` first (the lead-engineer rules: GitHub only compiles,
 run the local suites before every push, the real-UI suite moves the pointer on this PC for
 about 15 minutes), then `PROJECT_STATUS.md`, then `docs/LAUNCH_CHECKLIST.md` (the owner's list)

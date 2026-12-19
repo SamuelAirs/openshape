@@ -1295,3 +1295,29 @@ arrow in). Sam: "Yes wait for 0.3.3": build 67 was not submitted. 0.3.3 is
 Photo part (Part height is Measure): one conflict, the reveal's zoom-out,
 which on `polish` also leaves 1:1 (a Measure view). The causes and the
 probes are in `polish`'s log, 2026-11-13 (night).
+
+## 2026-12-19 — 0.4.0 without Scan, up to the tag
+
+Sam's verdict, five weeks after build 72: Measure's tools are "really
+good", and the one where you take a bunch of pictures and the app is
+supposed to build the part is "not really working". Scan is parked, not
+deleted: one switch (`MeasureController::scanOffered`) keeps its tab out
+of the app, its two acceptance scenarios first check that the tab is gone
+and then turn the switch on so the parked code still runs, and the user's
+texts no longer name it. `main` (0.3.3) merged in as documents only,
+because `polish` already had its fixes.
+
+The store's pictures needed Measure, and this PC has no camera over a
+table. The scenes draw the photo instead (a wooden table, a playing card or
+a sheet of Letter paper, a part with thickness and a shadow, projected
+through a pinhole camera 33 cm up with a 24 mm lens) and hand it to the
+app as a photo: the corners, the straightened view, the camera's height,
+the part's 45.0 mm and the lengths are then the app's own work, and a
+scene fails the script if a number comes out wrong. Two traps on the way:
+the app exits 3 ("another automated OpenShape run is still going") when
+started from MSYS2's bash instead of Git Bash, and a toast and the zoom
+had to wait until the dimensions' row existed.
+
+The description had 26 characters to spare, so a MEASURE section meant
+shortening every other one (docs/APP_STORE.md lists what is no longer
+spelled out). Nothing was tagged: PROJECT_STATUS.md has the steps.
