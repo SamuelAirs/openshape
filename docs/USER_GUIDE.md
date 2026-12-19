@@ -962,23 +962,6 @@ large at the side with **Keep**.
   name, Length or Angle, a value); tap one to rename it, give it a new
   value or delete it. The value is copied when you type it: changing a
   measurement later does not change what was already built with it.
-- **Scan**: a 3D shape from photos. Stand the object on a sheet of A4,
-  Letter or Legal paper on a plain table and take 8 to 16 photos walking around it
-  from about 45 degrees above, all four paper corners in every photo (Take
-  photos, Choose photos, or Open photos on a computer; Take photos shows the
-  camera's angle, green from 35° to 55° from straight down, and the low
-  photos at 70° to 80°). Check the paper's
-  corners in any photo marked with a problem, then **Build**: the paper
-  gives each photo's position and the scale, the object's outline and
-  (with **Detail from the photos**) the texture between neighbouring photos
-  give its shape. Add to design makes it a body to measure or model
-  around. The outside shape comes out within a millimeter or two for a
-  hand-sized object with some texture; plain, shiny or very dark surfaces,
-  and hollows the camera cannot see into, come out filled or slightly
-  larger. Plain white paper on a darker, plain surface works best; a yellow
-  or lined pad works, less reliably (tear the sheet off: the pad's glued top
-  hides part of it). Lines or marks on the object help; lines on the paper
-  don't.
 - **Reference photos**: Photo → Straighten → **Place in design** puts the
   straightened photo on the ground at its real size (with several views,
   **Place views** puts each on its plane), under the model, to

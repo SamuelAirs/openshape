@@ -1,5 +1,38 @@
 # Scan: FoldForm's own photogrammetry
 
+> **Parked since FoldForm 0.4.0 (2026-12-19). Not in the app.** Sam, after trying it on his
+> devices: the one "where you take a bunch of pictures and then the app is supposed to build
+> it" is "not really working", and should go; Measure's other tools ship. So 0.4.0 has no Scan
+> tab, and the Help, the user guide, the changelog, the App Store texts and the manual tests no
+> longer mention it. The code and this document stay, so it can come back.
+>
+> - **How it is hidden.** `MeasureController::scanOffered` (false in the app; nothing a user
+>   can reach turns it on). `MeasureScreen.qml` adds the Scan tab only while it is on. Nothing
+>   else was removed: `MeasureScan.qml`, `ui/MeasureScan.cpp`, `ui/ScanPreview.*`, the engine in
+>   `src/measure/Scan*`, the camera screen's Scan purpose (`CameraScreenIos.mm`).
+> - **What still uses the engine in the app.** Photo's Part height and Height
+>   (`measure/ScanPose`: the camera's place over the paper), and File → Import STL…, which shares
+>   the mesh-to-body code (`geom::solidFromMesh`, `AppController::addMeshBody`). Do not delete
+>   `src/measure/Scan*`.
+> - **What keeps it working while parked.** The engine's tests (`tests/test_scan*.cpp`), `--demo
+>   scan`, the `scan` scenario, and the real-UI scenarios `measurescan` and
+>   `measurecamerascreen`, which first check that the app shows no Scan tab and then turn it on
+>   for themselves (`setScanOffered(true)`) and run the whole screen as before.
+> - **To bring it back:** make `scanOffered_` true (or tie it to a setting), restore the Help
+>   row (`HelpOverlay.qml`, section Measure), the user guide's Scan paragraph, the changelog and
+>   App Store lines (all in git: the commit that parked it), and the device checks below. It
+>   was never good on real photos on Sam's devices; nobody recorded what went wrong (no photos,
+>   no log), so start there: "Real photos on the desktop" below runs the engine on a folder of
+>   photos.
+> - **The device checks it had** (docs/MANUAL_TESTS.md 8, 17 and 20, the vault's test list 15):
+>   a small box on white A4 or Letter paper on a darker table, 10 to 12 photos round it from
+>   about 45°: are the paper's corners right, does Build finish in a few seconds, do W x D x H
+>   match a ruler, Add to design; the same from the photo library; the same on a sheet torn off
+>   a yellow legal pad with Legal picked; Take photos shows the camera's angle on a gauge, green
+>   between 35° and 55°.
+
+The rest of this page describes Scan as it was built (2026-11-04).
+
 Sam's ask (2026-11-03): photogrammetry built by us (not Apple's Object Capture), very polished.
 Scan turns 6 to 16 photos of an object standing on a sheet of A4, Letter or Legal paper into a closed
 mesh in millimeters, and the mesh into a body. It all runs on the device, in plain C++

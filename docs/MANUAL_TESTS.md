@@ -39,11 +39,8 @@ motion sensors, Vision and ARKit reported.
    20 mm circle sketch. In a sketch, Trace (the pen-on-a-wave tool): draw
    around a coin or a key lying on the screen with the Pencil; it should
    become a circle or a few lines and arcs.
-8. **Scan.** Measure → Scan: a mug or a small box on a sheet of A4 paper on a
-   plain table, good light; 10 to 12 photos walking around it from about 45°
-   above, all four paper corners in each. Build (stereo on): does it finish
-   in a few seconds, and do its W × D × H match a ruler? Add to design.
-   Then the same object from the photo library (Choose photos).
+8. *(Scan: not in 0.4.0. Parked on the owner's word, 2026-12-19; the app
+   has no Scan tab. docs/SCAN.md has the checks for when it comes back.)*
 9. **Reference photo.** Photo → Straighten → Place in design: the photo lies
    on the ground at its real size; sketch a rectangle over a part in it.
    Model panel: change its opacity; Set scale with two points.
@@ -113,10 +110,9 @@ motion sensors, Vision and ARKit reported.
     and on the Duo both displays. Take the photo: the corners step opens as
     before. New photo → Take photo again: tap **Last photo**; the first
     photo shows faintly, exactly over the view (does the card line up with
-    its ghost when the phone is where it was?). Then Scan → Take photos:
-    the gauge shows the angle, green between 35° and 55°. Cancel works
-    everywhere. Send the log: its `Measure: camera:` lines give the tilt,
-    the zoom and the focal length of each photo.
+    its ghost when the phone is where it was?). Cancel works everywhere.
+    Send the log: its `Measure: camera:` lines give the tilt, the zoom and
+    the focal length of each photo.
 18. **Find outline (next build; your idea).** Lay a flat part with a hole
     (a bracket, a washer, a gasket) on plain paper of a contrasting colour
     (white paper for a dark part, black or blue for a light one), the
@@ -139,13 +135,8 @@ motion sensors, Vision and ARKit reported.
     with the Calibrate. Same standing on the long edge (Check, then
     Calibrate). Reset brings back the raw reading. A pencil line around
     the phone helps put it back in the same spot.
-20. **Scan on Legal paper and on your pad (next build; your report).**
-    Measure → Scan, pick Legal paper: a small box on a sheet torn off your
-    yellow legal pad (the pad's glued top hides part of the sheet, and
-    Legal means the whole 8.5 × 14 in), on a darker table. 10 to 12 photos
-    around it. Are the paper's corners right in every photo (open a few)?
-    Build: do W × D × H match a ruler? If you can, the same box on plain
-    white paper, to compare how often the corners were found.
+20. *(Scan on Legal paper and a lined pad: not in 0.4.0, parked with Scan;
+    docs/SCAN.md.)*
 
 Checks 21 to 26 of this list (several faces, tap again to unselect, edges,
 turning the view, a hole made larger, the Pencil and your fingers) went out

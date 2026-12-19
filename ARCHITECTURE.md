@@ -1358,7 +1358,10 @@ ARKit's camera view, and the measurements kept for typing into value boxes.
   `src/ui/ios/`; the desktop returns an empty set), so the acceptance run
   can put in stand-ins and the desktop says what needs a phone.
 - Scan (docs/SCAN.md), FoldForm's own photogrammetry, also in
-  `measure/`: `ScanPose` (the focal length from the paper's homography by
+  `measure/`. **Parked since 0.4.0**: the app offers no Scan tab
+  (`MeasureController::scanOffered` is off); Photo's Part height and Height
+  still use `ScanPose`, Import STL the mesh-to-body code, and the tests and
+  the `measurescan` scenario keep the rest working. `ScanPose` (the focal length from the paper's homography by
   Zhang's constraints, or EXIF; poses), `ScanMask` (subject masks or the
   paper's colour model: object / background / unknown), `Scan` (`calibrate`:
   the paper's corner labelling chosen by silhouette consistency; `carve`:

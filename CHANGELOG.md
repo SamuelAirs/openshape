@@ -3,42 +3,9 @@
 What changed in each release of OpenShape. The GitHub release notes show
 the section of their version (`.github/workflows/release.yml`).
 
-## 0.4.0 (unreleased)
+## 0.4.0 (2026-12-19)
 
-Everything in 0.3.2 below, and:
-
-**From the owner's recordings on build 68** (a basket with a grid of slots,
-on the iPhone Duo with the Pencil: "Making a hole bigger doesn't work, and
-the view keeps zooming way out").
-
-- **The walls of a hole in a hollow part move.** A slot's four walls in the
-  basket's front refused every distance ("Their neighbours cannot follow"):
-  the kernel's offset rebuilds the whole body, and on a hollow one (shelled,
-  rounded corners, many slots) it reported success and made nothing. Walls
-  that run along one axis (a hole, a slot, a pocket, a block's sides) now
-  move by cutting away or adding only the band between where they are and
-  where they go, and the general offset is left for the rest. A body with a
-  void closed inside it is no longer handed to the general offset.
-- **Holding a wall of a hole takes that hole's walls**, not those of every
-  hole the same cut made (a grid of slots cut at once).
-- **The view stays where you zoom it.** With a large face selected and the
-  view zoomed in on part of it, every tap moved the value box, found no spot
-  clear of the face, and zoomed the view back out to show all of it. The
-  view now moves on its own only to bring the arrow into sight (after
-  folding, turning, or when the value box or keypad would cover it), and it
-  pans rather than zooms.
-- A refused value's reason now goes into the log (Files, FoldForm, Logs),
-  so a log sent after a round says why.
-- **Photo: Part height.** A thick part's top edges stand above the
-  paper, nearer the camera, and read larger: the owner's Flipper, 100 mm
-  long and 25 mm thick, read 105.8 mm on Letter paper. Photo now works out
-  how high the camera was (from the paper's corners and the lens the photo
-  names), and a **Part height** field under the photo takes how high
-  the edges measured are: the readings, kept measurements and sketches are
-  then true at that height (100.0 mm for the Flipper's top said 25 mm up).
-- **Photo: Height**, no calipers needed: tap where an upright side of the
-  part meets the paper, then its top; FoldForm works out the height from
-  where the camera was, and it becomes the Part height.
+Everything in 0.3.3 below, and:
 
 **Measure: the phone as a measuring tool, one tool to measure and design.**
 A ruler button in the top bar (and Measure on Home) opens a workspace of
@@ -91,11 +58,20 @@ things").
   its holes as inner loops (each point can still be dragged); the readout
   gives its width x height, area, holes and sides, and Make sketch (and Place views) draw it
   at real size, holes included, ready to extrude into the part.
+- **Photo: Part height.** A thick part's top edges stand above the
+  paper, nearer the camera, and read larger: the owner's Flipper, 100 mm
+  long and 25 mm thick, read 105.8 mm on Letter paper. Photo now works out
+  how high the camera was (from the paper's corners and the lens the photo
+  names), and a **Part height** field under the photo takes how high
+  the edges measured are: the readings, kept measurements and sketches are
+  then true at that height (100.0 mm for the Flipper's top said 25 mm up).
+- **Photo: Height**, no calipers needed: tap where an upright side of the
+  part meets the paper, then its top; FoldForm works out the height from
+  where the camera was, and it becomes the Part height.
 - **FoldForm's own camera** for Take photo: a straight-down level (two
-  crosses that meet and turn green within 1°, "0.6° off"), and for Scan the
-  camera's angle against the 35–55° band; **Last photo** shows the previous
-  photo faintly over the view (keep the card still, move the part, match
-  it); 1×, 2× and the telephoto; the flash off. The photo that comes out is
+  crosses that meet and turn green within 1°, "0.6° off"); **Last photo**
+  shows the previous photo faintly over the view (keep the card still, move
+  the part, match it); 1×, 2× and the telephoto; the flash off. The photo that comes out is
   the same upright JPEG with its focal length (the zoom counted).
 - **Camera** (ARKit): distances in the room, an outline on a surface, or a
   box's width, depth and height, to keep, sketch or make into a box.
@@ -110,19 +86,6 @@ things").
 - **Trace** sketch tool (D): draw freehand with the Pencil or a finger and
   the stroke becomes lines, arcs or a circle; at 1:1, trace around a part
   lying on the screen.
-- **Scan: FoldForm's own photogrammetry.** Stand an object on a sheet of
-  A4, Letter or Legal paper and take 8 to 16 photos walking around it: the paper
-  gives each photo's camera (no LiDAR needed) and the scale, the object's
-  outline comes from Apple's subject cutout (Vision) or the paper's colour,
-  a voxel volume is carved from the silhouettes, and **multi-view stereo**
-  (depth maps matched between neighbouring photos, fused inside the carved
-  shape) recovers what silhouettes cannot see, such as a pocket, a channel or
-  a flat top. The result is a closed mesh, brought into the design as a body
-  you can measure and model around. Silhouettes alone overestimate flat and
-  hollow shapes; stereo needs some texture on the object (plain, shiny or very
-  dark surfaces keep the silhouette shape) (docs/SCAN.md). FoldForm's own
-  paper finder (used where Vision finds nothing, and on a computer) copes
-  with a yellow legal pad's sheet and its ruled lines.
 - **File → Import STL…**: STL meshes (binary or ASCII) as bodies, each closed
   piece one body, for remixing.
 - **Reference photos in the design**: a photo placed at true size on the

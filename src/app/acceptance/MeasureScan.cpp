@@ -2,6 +2,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+// Scan is parked since 0.4.0 (docs/SCAN.md): the app does not offer its tab.
+// This scenario first checks that (no Scan tab at desktop and phone sizes,
+// the other instruments there), then turns the tab on
+// (MeasureController::setScanOffered) and runs the parked feature as before,
+// so it still works when it comes back; it turns the tab off again at its end.
+//
 // Measure's Scan (docs/SCAN.md) through the real UI, with synthetic photos
 // (measure/ScanSynthetic: a 50 x 40 x 25 mm box standing on A4, twelve
 // photos all around from 35 to 55 degrees up, the lens unknown: estimated) written as image files, Vision's rectangle finder and
@@ -264,10 +270,34 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
     });
     wait(steps, 2);
 
-    // ---- the desktop: open the photos
+    // ---- parked: the app offers no Scan tab (desktop, then a phone)
     steps.push_back([&r] { r.check(r.clickItem(QStringLiteral("measureButton")), say("open Measure")); });
     wait(steps, 2);
-    steps.push_back([&r] { r.check(r.clickItem(QStringLiteral("measureTab_scan")), say("click Scan")); });
+    steps.push_back([&r] {
+        r.check(!measureOf(r).scanOffered(), say("parked: Scan is not offered in the app"));
+        r.check(shown(r, QStringLiteral("measureTab_ruler")) && shown(r, QStringLiteral("measureTab_level")) && shown(r, QStringLiteral("measureTab_photo")),
+                say("parked: Ruler, Level and Photo have their tabs"));
+        r.check(!shown(r, QStringLiteral("measureTab_scan")) && !shown(r, QStringLiteral("measureScan")),
+                say("parked: no Scan tab and no Scan screen on the desktop"));
+        r.screenshot(QStringLiteral("measurescan_parked_desktop"));
+        applySize(r, kPhone);
+    });
+    wait(steps, 3);
+    steps.push_back([&r] {
+        r.check(shown(r, QStringLiteral("measureTab_photo")) && !shown(r, QStringLiteral("measureTab_scan")) && !shown(r, QStringLiteral("measureScan")),
+                say("parked: no Scan tab on a phone either"));
+        r.check(current(r) == QStringLiteral("ruler"), say("parked: Measure opens on the Ruler"), current(r));
+        r.screenshot(QStringLiteral("measurescan_parked_phone"));
+        applySize(r, kDesktop);
+    });
+    wait(steps, 3);
+
+    // ---- the parked feature, its tab turned on: the desktop, open the photos
+    steps.push_back([&r] {
+        measureOf(r).setScanOffered(true);
+    });
+    wait(steps, 2);
+    steps.push_back([&r] { r.check(r.clickItem(QStringLiteral("measureTab_scan")), say("click Scan (turned on for this run)")); });
     wait(steps, 1);
     steps.push_back([&r, st] {
         r.check(shown(r, QStringLiteral("scanIntro")) && shown(r, QStringLiteral("scanOpen")) && !shown(r, QStringLiteral("scanTake")),
@@ -548,7 +578,13 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
         QObject::disconnect(st->finishedWatch);
         m.scanClear();
         m.setDevices(ui::platformMeasureDevices());
+        m.setScanOffered(false); // parked again: the tab goes, the workspace falls back to the Ruler
         st->dir.reset();
+    });
+    wait(steps, 2);
+    steps.push_back([&r] {
+        r.check(current(r) == QStringLiteral("ruler") && !shown(r, QStringLiteral("measureTab_scan")),
+                say("parked again: the tab is gone and the Ruler is current"), current(r));
     });
     return steps;
 }

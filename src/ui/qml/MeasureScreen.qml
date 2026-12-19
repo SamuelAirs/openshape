@@ -10,7 +10,8 @@ import OpenShape
 // Measure (docs/MEASURE.md): one workspace over the design with the
 // instruments that measure real things - the Ruler (the screen at true
 // size), the Fold (the iPhone Duo's hinge), the Level (gravity), Photo (a
-// photo straightened on a card or a sheet of paper) and Camera (ARKit) -
+// photo straightened on a card or a sheet of paper) and Camera (ARKit);
+// Scan (photos into a mesh, docs/SCAN.md) is parked and not offered -
 // a big readout with Keep, and the kept measurements (the tray), which
 // feed the design: openFor("length" / "angle") opens it for a value box,
 // and its button types the value there (useValue).
@@ -201,7 +202,9 @@ Rectangle {
         onWheel: (wheel) => wheel.accepted = true
     }
 
-    // Fold only where a hinge reports, Camera only where ARKit is.
+    // Fold only where a hinge reports, Camera only where ARKit is. Scan is
+    // parked (docs/SCAN.md): its tab shows only while m.scanOffered is on,
+    // which the app never turns on.
     readonly property var instruments: {
         const list = [{ key: "ruler", label: "Ruler", icon: "ruler" }]
         if (m.hingeAvailable)
@@ -210,7 +213,8 @@ Rectangle {
         list.push({ key: "photo", label: "Photo", icon: "photo" })
         if (m.arAvailable)
             list.push({ key: "camera", label: "Camera", icon: "ar" })
-        list.push({ key: "scan", label: "Scan", icon: "scan" })
+        if (m.scanOffered)
+            list.push({ key: "scan", label: "Scan", icon: "scan" })
         return list
     }
     onInstrumentsChanged: {

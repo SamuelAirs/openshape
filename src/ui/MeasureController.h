@@ -177,7 +177,12 @@ class MeasureController : public QObject {
     Q_PROPERTY(QVariantMap arResult READ arResult NOTIFY arChanged)
 
     // ---- Scan (docs/SCAN.md): photos around an object standing on a sheet
-    // of paper become a mesh and a body.
+    // of paper become a mesh and a body. Parked since 0.4.0 (the owner,
+    // 2026-12-19: it is "not really working" on real photos): the workspace
+    // shows its tab only while scanOffered is on, which nothing in the app
+    // turns on (setScanOffered: the acceptance run, to keep the parked code
+    // working).
+    Q_PROPERTY(bool scanOffered READ scanOffered NOTIFY scanOfferedChanged)
     // {url, width, height, corners [4 QPointF, image px], found (the paper's
     // corners were found: by Vision or detectPaper; else placed for the
     // owner to fix), source ("vision", "detected", "hand", ""), mask (a
@@ -435,7 +440,9 @@ public:
     Q_INVOKABLE bool makeCircleSketch(double diameterMm);
     Q_INVOKABLE bool makeBox(double widthMm, double depthMm, double heightMm);
 
-    // ---- Scan
+    // ---- Scan (parked: see scanOffered above)
+    bool scanOffered() const { return scanOffered_; }
+    void setScanOffered(bool on);
     QVariantList scanPhotos() const;
     QString scanPaper() const { return scanPaper_; }
     bool scanBusy() const { return scanBusy_; }
@@ -513,6 +520,7 @@ signals:
     void measurementsChanged();
     // A new hold (the fold's or the level's): the workspace's short animation.
     void held(const QString& what);
+    void scanOfferedChanged();
     void scanChanged();
     void scanProgressChanged();
     // A build ended: "done", "failed" or "cancelled".
@@ -701,6 +709,7 @@ private:
     void scanPickedPhoto(const PhotoResult& result);
     void runScanWork(std::function<void()> work, std::function<void()> done);
     void updateScanBusy();
+    bool scanOffered_ = false;
     std::vector<ScanPhotoEntry> scanPhotos_;
     QString scanPaper_ = QStringLiteral("a4");
     bool scanBusy_ = false;

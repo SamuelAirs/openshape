@@ -9,6 +9,8 @@
 // offers the first photo (kept on disk although the first was cleared), and
 // the first is removed once the second replaces it. Scan's Take photo asks
 // for the Scan angle and no overlay; the library is asked with the defaults.
+// Scan is parked since 0.4.0 (docs/SCAN.md): the scenario turns its tab on
+// for that last part (MeasureController::setScanOffered) and off again.
 // The camera screen itself is native and runs only on a device (TD-180).
 
 #include "app/AcceptanceRunner.h"
@@ -207,8 +209,13 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
     });
     wait(steps, 2);
 
-    // ---- Scan: the angle band, no overlay
-    steps.push_back([&r] { r.check(r.tapItem(QStringLiteral("measureTab_scan")), say("tap Scan")); });
+    // ---- Scan (parked; its tab turned on for this part): the angle band, no overlay
+    steps.push_back([&r] {
+        r.check(!shown(r, QStringLiteral("measureTab_scan")), say("Scan is parked: no tab in the app"));
+        measureOf(r).setScanOffered(true);
+    });
+    wait(steps, 2);
+    steps.push_back([&r] { r.check(r.tapItem(QStringLiteral("measureTab_scan")), say("tap Scan (turned on for this run)")); });
     wait(steps, 2);
     steps.push_back([&r] {
         r.check(shown(r, QStringLiteral("scanTake")), say("Scan: Take photos is offered"));
@@ -231,6 +238,7 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
         m.scanClear();
         m.clearPhoto();
         m.setDevices(ui::platformMeasureDevices());
+        m.setScanOffered(false); // parked again
         r.check(st->calls.size() == 4 && !QFileInfo::exists(st->calls[1].file), say("another camera: the last photo is removed"));
         r.window()->setProperty("simulatedSafeArea", QVariant());
         st->dir.reset();

@@ -9,6 +9,11 @@ any value box, with five instruments that measure real things, and a list of wha
 that feeds straight into the design. Everything runs on the device; no photo or reading leaves
 it.
 
+**Scan is parked** (2026-12-19, docs/SCAN.md): the photos-into-a-mesh tool was a sixth tab
+until build 72; 0.4.0 ships without it (Sam: "not really working"). Where this page mentions
+Scan (the camera screen's angle band, the lens kept for it), that is the parked code, which the
+app no longer reaches.
+
 ## The idea in one paragraph
 
 Every value box (a push/pull's height, a fillet's radius, a rotation's angle, a sketch line's
@@ -244,8 +249,9 @@ instead of the system's:
   and turn green, with a tap felt, within 1 degree ("0.6° off"). The line under it says why:
   "Hold it flat above the card". A photo taken at a tilt and from close up measures parts that
   stand above the card less truly.
-- **Scan** (Take photos): the same screen shows the angle from straight down against Scan's
-  band, 35 to 55 degrees in green, and 70 to 80 degrees ("a low photo", docs/SCAN.md) fainter.
+- **Scan** (Take photos; parked, so not reachable in 0.4.0): the same screen shows the angle
+  from straight down against Scan's band, 35 to 55 degrees in green, and 70 to 80 degrees ("a
+  low photo", docs/SCAN.md) fainter.
 - **Last photo** (Sam's idea: keep the card still, move the object, match the angle and the
   height): a toggle, offered from the second photo, draws the previous photo taken here at 40 %
   over the preview. The preview shows the whole 4:3 frame (`AVLayerVideoGravityResizeAspect`),
@@ -547,7 +553,7 @@ need none.
 - A live link from a step's value to a project measurement (today a name is copied as a
   number when typed: "Measurements in the project").
 - Apple's Object Capture (RealityKit, Swift only) or ARKit's LiDAR mesh as other routes to a 3D
-  scan; FoldForm's own **Scan** (docs/SCAN.md) is the one built.
+  scan; FoldForm's own **Scan** (docs/SCAN.md) is the one built, and parked since 0.4.0.
 - Find outline: a tap to choose the part when there are several (the code takes a point,
   `findOutline(x, y)`; the screen offers none yet), dragging a found hole's points, a ruler as
   the reference for a photo from straight above, and lens distortion correction.

@@ -6,6 +6,10 @@
 // files), each one's paper corners (Vision, else measure::detectPaper, else
 // placed for the owner to fix), the build on a worker thread with progress
 // and Cancel (measure::runScan), the result, and the mesh as a body.
+//
+// Parked since 0.4.0: the workspace does not offer Scan (scanOffered is off
+// in the app). The code stays, and the measurescan and measurecamerascreen
+// acceptance scenarios keep it working with the tab turned on.
 
 #include "core/Log.h"
 #include "geometry/MeshSolid.h"
@@ -124,6 +128,14 @@ QVariantList MeasureController::scanPhotos() const
                                 {QStringLiteral("problem"), p.problem}});
     }
     return list;
+}
+
+void MeasureController::setScanOffered(bool on)
+{
+    if (on == scanOffered_)
+        return;
+    scanOffered_ = on;
+    emit scanOfferedChanged();
 }
 
 void MeasureController::setScanDetailFromStereo(bool on)
