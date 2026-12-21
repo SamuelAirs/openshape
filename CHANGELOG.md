@@ -87,7 +87,8 @@ things").
   the stroke becomes lines, arcs or a circle; at 1:1, trace around a part
   lying on the screen.
 - **File → Import STL…**: STL meshes (binary or ASCII) as bodies, each closed
-  piece one body, for remixing.
+  piece one body, for remixing. Not on the iPhone Duo yet, whose file picker
+  shows no files: there the menu item says so.
 - **Reference photos in the design**: a photo placed at true size on the
   ground, Front, Right or a construction plane, under and behind the model
   (bodies hide it), semi-transparent, to model or sketch over; saved in the

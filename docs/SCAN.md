@@ -127,7 +127,10 @@ focal estimate resting on fewer than 3 photos.
   Imported body (as a STEP import does: the project keeps its BRep), one undo step, named
   "Scan 1", "Scan 2", ..., selected and framed.
 - **File → Import STL…** (`AppController::importStl`, `geom::readStl`: binary and ASCII, at most
-  50 000 triangles): each closed piece becomes a body named after the file.
+  50 000 triangles): each closed piece becomes a body named after the file. Known limit
+  (TD-185): on the iPhone Duo it cannot work (the file picker shows no files, TD-158, and an
+  STL shared from the Files app is not taken), so there the menu item opens a card that says
+  so (`ShareFromFilesOverlay`, kind "stl").
 - `AppController::addDemoScan` (and `--demo scan`) runs the whole pipeline on synthetic photos
   (`measure/ScanSynthetic`: the renderer the tests use) and adds the result.
 

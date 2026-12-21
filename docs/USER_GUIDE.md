@@ -976,7 +976,10 @@ large at the side with **Keep**.
   Delete, and **Set scale** (two points a known distance apart, then type
   the distance).
 - **File → Import STL…**: an STL mesh as a body (each closed piece one
-  body).
+  body). Not on the iPhone Duo yet: its file picker shows no files, and
+  FoldForm takes only projects and STEP files shared from the Files app,
+  so there the menu item says so. Import the STL on an iPad, another iPhone
+  or the computer, or bring the part in as a STEP file.
 - Everything stays on your device: photos are kept in FoldForm's temporary
   folder while you measure, and iOS asks once before FoldForm may use the
   camera.

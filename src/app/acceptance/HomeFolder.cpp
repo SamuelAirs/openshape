@@ -10,7 +10,8 @@
 // File > Open there is Home, not the system picker (which closed the app on
 // the iPhone Duo, TD-158): a project in a folder made in the Files app is a
 // card of its own and opens from it. On the Duo (simulated) Home's Open...
-// and Import STEP... explain sharing from the Files app instead.
+// and Import STEP... explain sharing from the Files app instead, and File >
+// Import STL..., which has no such way in, says so and offers no Open Files.
 
 #include "app/AcceptanceRunner.h"
 #include "ui/AppController.h"
@@ -30,6 +31,7 @@ namespace {
 struct HomeFolderState {
     std::unique_ptr<QTemporaryDir> dir;
     QString bracketCard; // the objectName of the card of the project in Parts/
+    int bodies = -1;     // in the open project, before Import STL on the Duo
 };
 
 std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
@@ -152,9 +154,58 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
         },
         [&r] { r.check(r.clickItem(QStringLiteral("shareFromFilesOpen")), "home folder: Open Files"); },
         [] {},
-        [&r] {
+        [&r, s] {
             QQuickItem* card = r.findItem(QStringLiteral("shareFromFiles"));
             r.check(card && !card->isVisible(), "home folder: Open Files closes it (and switches to Files on iOS)");
+            // File → Import STL… on the Duo: no picker, and no way in from
+            // the Files app either, so the card says that and nothing more.
+            r.app().setHomeVisible(false);
+            s->bodies = r.app().bodyCount();
+        },
+        [] {},
+        [&r] { r.check(r.clickItem(QStringLiteral("fileMenuButton")), "home folder: File menu on the Duo"); },
+        [] {},
+        [&r] { r.check(r.clickItem(QStringLiteral("importStlMenuItem")), "home folder: File → Import STL… on the Duo"); },
+        [] {},
+        [&r] {
+            QQuickItem* card = r.findItem(QStringLiteral("shareFromFiles"));
+            QQuickItem* title = r.findItem(QStringLiteral("shareFromFilesTitle"));
+            QQuickItem* text = r.findItem(QStringLiteral("shareFromFilesText"));
+            QQuickItem* open = r.findItem(QStringLiteral("shareFromFilesOpen"));
+            QQuickItem* ok = r.findItem(QStringLiteral("shareFromFilesCancel"));
+            const QString words = text ? text->property("text").toString() : QString();
+            r.check(card && card->isVisible(), "home folder: Import STL on the Duo shows a card, not the picker");
+            r.check(title && title->property("text").toString().contains(QStringLiteral("STL")), "home folder: the card is about STL",
+                    title ? title->property("text").toString() : QString());
+            r.check(words.contains(QStringLiteral("STL files can't be imported on this iPhone yet"))
+                        && !words.contains(QStringLiteral("touch and hold")),
+                    "home folder: it says an STL cannot be imported here, not how to share a project", words);
+            r.check(open && !open->isVisible(), "home folder: no Open Files for an STL");
+            r.check(ok && ok->isVisible() && ok->property("text").toString() == QStringLiteral("OK"), "home folder: one button, OK",
+                    ok ? ok->property("text").toString() : QString());
+            r.screenshot(QStringLiteral("homefolder_stl_duo"));
+        },
+        [&r] { r.check(r.clickItem(QStringLiteral("shareFromFilesCancel")), "home folder: OK"); },
+        [] {},
+        [&r, s] {
+            QQuickItem* card = r.findItem(QStringLiteral("shareFromFiles"));
+            r.check(card && !card->isVisible(), "home folder: OK closes it");
+            r.check(r.app().bodyCount() == s->bodies, "home folder: nothing was imported", QString::number(r.app().bodyCount()));
+            // The card for a project again has its Open Files button.
+            r.app().setHomeVisible(true);
+        },
+        [] {},
+        [&r] { r.check(r.clickItem(QStringLiteral("homeOpen")), "home folder: Open… on the Duo again"); },
+        [] {},
+        [&r] {
+            QQuickItem* open = r.findItem(QStringLiteral("shareFromFilesOpen"));
+            QQuickItem* cancel = r.findItem(QStringLiteral("shareFromFilesCancel"));
+            r.check(open && open->isVisible() && cancel && cancel->property("text").toString() == QStringLiteral("Cancel"),
+                    "home folder: a project's card still has Open Files and Cancel");
+            r.check(r.clickItem(QStringLiteral("shareFromFilesCancel")), "home folder: Cancel again");
+        },
+        [] {},
+        [&r] {
             r.app().simulateIphoneDuo(false);
             r.app().setHomeVisible(false);
             r.app().setAppFolder({});

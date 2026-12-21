@@ -12,12 +12,18 @@ import OpenShape
 // that works there instead, sharing the file to FoldForm from the Files app
 // (AppController::openIncomingFile takes it, as it does Mail's attachments).
 // Open Files switches to the Files app.
+//
+// Import STL... has no such way in: FoldForm takes projects and STEP files
+// from Share, not an STL (TD-185). For it the card says so, with no Open
+// Files button that would lead nowhere, and names what does work.
 Rectangle {
     id: overlay
 
     required property AppController app
-    // "project" or "step": what the person was looking for.
+    // "project", "step" or "stl": what the person was looking for.
     property string kind: "project"
+    // An STL cannot come in on this iPhone at all: nothing to do in Files.
+    readonly property bool noWay: kind === "stl"
 
     function open(what) {
         kind = what
@@ -58,8 +64,9 @@ Rectangle {
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.compact ? 16 : 24 }
             spacing: 12
             Text {
+                objectName: "shareFromFilesTitle"
                 Layout.fillWidth: true
-                text: "Share It from the Files App"
+                text: overlay.noWay ? "No STL Import on This iPhone Yet" : "Share It from the Files App"
                 font.pixelSize: 18
                 font.weight: Font.DemiBold
                 color: Theme.text
@@ -68,7 +75,9 @@ Rectangle {
             Text {
                 objectName: "shareFromFilesText"
                 Layout.fillWidth: true
-                text: overlay.kind === "step"
+                text: overlay.noWay
+                      ? "STL files can't be imported on this iPhone yet: its file picker shows no files. Import the STL on an iPad or another iPhone, or bring the part in as a STEP file (File → Import STEP…)."
+                      : overlay.kind === "step"
                       ? "In the Files app, touch and hold the STEP file, tap Share, then FoldForm. It opens here as a new project."
                       : "In the Files app, touch and hold the project, tap Share, then FoldForm. It opens here, and FoldForm keeps a copy in its folder."
                 font.pixelSize: 13
@@ -80,9 +89,15 @@ Rectangle {
                 Layout.topMargin: 4
                 spacing: 8
                 Item { Layout.fillWidth: true }
-                ActionButton { objectName: "shareFromFilesCancel"; text: "Cancel"; onClicked: overlay.close() }
+                ActionButton {
+                    objectName: "shareFromFilesCancel"
+                    text: overlay.noWay ? "OK" : "Cancel"
+                    accent: overlay.noWay
+                    onClicked: overlay.close()
+                }
                 ActionButton {
                     objectName: "shareFromFilesOpen"
+                    visible: !overlay.noWay
                     text: "Open Files"
                     accent: true
                     onClicked: {

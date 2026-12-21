@@ -267,13 +267,15 @@ ApplicationWindow {
             confirmDiscard(() => openDialog.open())
     }
     // On the iPhone Duo, whose file picker shows no files, it explains
-    // sharing the file from the Files app instead (TD-158).
+    // sharing the file from the Files app instead (TD-158). An STL has no
+    // such way in yet (FoldForm takes projects and STEP files from Share),
+    // so for Import STL the card says that and promises nothing (TD-185).
     function chooseFile(dialog, accept) {
         const prepared = app.takeNextFileChoice()
         if (prepared.toString() !== "")
             accept(prepared)
         else if (!app.filePickerWorks())
-            shareFromFiles.open(dialog === importDialog ? "step" : "project")
+            shareFromFiles.open(dialog === importDialog ? "step" : dialog === importStlDialog ? "stl" : "project")
         else
             dialog.open()
     }
@@ -1726,8 +1728,9 @@ ApplicationWindow {
         onVisibleChanged: if (!visible) window.focusViewUnlessPanel()
     }
 
-    // iPhone Duo: Open... and Import STEP... explain the Files app's Share
-    // (chooseFile). Above Home, where both buttons are.
+    // iPhone Duo: Open... and Import STEP... explain the Files app's Share,
+    // and Import STL... says it cannot be done there yet (chooseFile).
+    // Above Home, where Open and Import STEP are.
     ShareFromFilesOverlay {
         id: shareFromFiles
         objectName: "shareFromFiles"
