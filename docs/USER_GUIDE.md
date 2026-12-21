@@ -827,6 +827,11 @@ into the design. Open it with the ruler button in the top bar (or Measure on
 Home); its instruments are tabs across the top, and what you measure shows
 large at the side with **Keep**.
 
+**Fold, Level and Camera are beta.** Their tabs carry a small **Beta**, and
+a line in each says what that means: they are new and have had less testing
+on real devices, so check an important measurement another way (a square, a
+spirit level, a tape measure). The Ruler and Photo carry no mark.
+
 - **Ruler**: a scale at true size along the screen's long side, right
   against the screen's edge. Lay a thing on the glass and drag the two jaws
   to its ends, or lay the phone beside something too long for it and read
@@ -845,7 +850,7 @@ large at the side with **Keep**.
   longer than the screen has room for, and FoldForm says to turn the phone
   sideways. On an iPad mini (5th generation) do this check before you
   trust the ruler: its estimated scale is about a quarter off until then.
-- **Fold** (iPhone Duo): the angle between the two halves. Rest the halves
+- **Fold** (iPhone Duo; beta): the angle between the two halves. Rest the halves
   on two faces, inside a corner or over an edge, and keep still: the pill
   under the number fills for about a second, then turns green ("Held ·
   90.0°") and you feel a tap. The number now says **HELD**, so you can lift
@@ -855,7 +860,7 @@ large at the side with **Keep**.
   from flat (180° minus the angle). **Gap**: pinch a part between the two
   free edges; calibrate it once by pinching a playing card's short or long
   side. The reading shows how much one degree moves it.
-- **Level**: lying down, a bubble and the surface's slope; standing on an
+- **Level** (beta): lying down, a bubble and the surface's slope; standing on an
   edge, the edge's angle from level. Any of the four edges will do, also
   with the phone's rotation locked: it reads from the edge nearest the
   ground, up to 45° either way ("right end up" or "left end up", as you
@@ -943,7 +948,7 @@ large at the side with **Keep**.
     at real size, holes included, so extruding it makes the part with its
     holes. A hard shadow next to a dark part can be taken for part of it: use
     light from above.
-- **Camera** (iPhone and iPad with ARKit): measure in the room through the
+- **Camera** (iPhone and iPad with ARKit; beta): measure in the room through the
   camera. **Distance** (points in space), **Outline** (corners on one
   surface) or **Box** (three corners of a box's base, then its top). The
   result comes back to Measure: keep it, **Make sketch** or **Make box**.

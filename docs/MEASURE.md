@@ -29,10 +29,37 @@ body; a part laid on the screen and traced with the Pencil at 1:1 becomes a prof
 | Instrument | Hardware | Measures | Makes |
 |---|---|---|---|
 | **Ruler** | the screen (any device) | lengths and diameters of things laid on the glass | a value, a circle sketch |
-| **Fold** | the iPhone Duo's hinge (`UIHingeInteraction`, iOS 27.1) | angles between two faces; a gap pinched between the free edges (caliper) | a value |
-| **Level** | motion sensors (CoreMotion gravity) | slope, an edge's angle from level, the angle between two resting positions | a value |
+| **Fold** (beta) | the iPhone Duo's hinge (`UIHingeInteraction`, iOS 27.1) | angles between two faces; a gap pinched between the free edges (caliper) | a value |
+| **Level** (beta) | motion sensors (CoreMotion gravity) | slope, an edge's angle from level, the angle between two resting positions | a value |
 | **Photo** | the camera or the photo library; Vision finds the reference | lengths, outlines, areas and circles on any flat surface in a photo with a card or a sheet of paper on it | a value, an outline sketch, a circle sketch |
-| **Camera (AR)** | ARKit (LiDAR where there is one) | distances in the room, an outline on a surface, a box's width, depth and height | a value, an outline sketch, a box body |
+| **Camera (AR)** (beta) | ARKit (LiDAR where there is one) | distances in the room, an outline on a surface, a box's width, depth and height | a value, an outline sketch, a box body |
+
+**Beta** (Sam, 2026-12-21: "Label them as beta"). Fold, Level and Camera ship in 0.4.0
+marked as beta: no verdict from a device is recorded for them. Where a person meets it:
+- **The mark**: a small "Beta" under their names in the row of instruments
+  (`MeasureSegmented`: a choice with `beta: true`; `MeasureScreen.instruments` sets it for the
+  three). It is narrower than the names it stands under, so the row is as wide as before: an
+  iPhone SE's 375 pt gives four tabs 86 pt each, the Duo's outer display five tabs 70 pt each,
+  and the longest name, Camera, takes about 50. A marked name stands a few points higher in
+  its tab than an unmarked one, the pair being centred. A screen reader hears the mark with
+  the name: "Level, beta" (`Accessible.name`). Ruler and Photo carry no mark.
+- **What it means**, one line (`MeasureScreen.betaNote`): "Beta: less tested on real devices.
+  Check anything important another way." It stands under the readout's caption while one of
+  the three is open. A narrow window has no readout before the Camera's first result, so the
+  Camera shows the line itself until then. The help card's rows say "(beta)" and what it means.
+- **Room** (worked out from the layout on 2026-12-21, not yet seen on a device): on a phone
+  the Fold's and the Level's readout is one row (the caption beside Keep), and the line's two
+  rows fit beside Keep, so those instruments lose no more than a few points. The Camera's
+  readout grows by the line's height (about 30 pt); on the Duo's outer display with a result
+  and kept measurements showing, the Camera's own result card comes down from about 90 pt to
+  about 60 (its smallest is 56). TD-188 has the two places on that display where it is tight.
+- The `measure` acceptance scenario checks the marks (on the three, not on Ruler and Photo;
+  under the name and inside the tab at every size it visits and at 375 pt), the name a screen
+  reader gets (through Qt's accessibility interface where the run has one), and the line (in
+  the readout for the three, absent for Ruler and Photo, in the Camera before its first result
+  at the phone's and the Duo's outer sizes).
+- The mark comes off an instrument by taking `beta: true` off its entry, once Sam's check of
+  it on a device is recorded; the listing's words are in docs/APP_STORE.md (its beta labels).
 
 Plus, in the design itself:
 

@@ -214,19 +214,28 @@ Rectangle {
 
     // Fold only where a hinge reports, Camera only where ARKit is. Scan is
     // parked (docs/SCAN.md): its tab shows only while m.scanOffered is on,
-    // which the app never turns on.
+    // which the app never turns on. Fold, Level and Camera are beta (the
+    // owner's word, 2026-12-21: no check of them on a device is recorded
+    // yet): their tabs carry the mark, and betaNote says what it means.
     readonly property var instruments: {
         const list = [{ key: "ruler", label: "Ruler", icon: "ruler" }]
         if (m.hingeAvailable)
-            list.push({ key: "fold", label: "Fold", icon: "fold" })
-        list.push({ key: "level", label: "Level", icon: "level" })
+            list.push({ key: "fold", label: "Fold", icon: "fold", beta: true })
+        list.push({ key: "level", label: "Level", icon: "level", beta: true })
         list.push({ key: "photo", label: "Photo", icon: "photo" })
         if (m.arAvailable)
-            list.push({ key: "camera", label: "Camera", icon: "ar" })
+            list.push({ key: "camera", label: "Camera", icon: "ar", beta: true })
         if (m.scanOffered)
             list.push({ key: "scan", label: "Scan", icon: "scan" })
         return list
     }
+    // What Beta means here, in one line: under the readout's caption while a
+    // beta instrument is the current one. A narrow window has no readout
+    // before the Camera's first result, so the Camera shows the line itself
+    // until then (MeasureCamera.qml).
+    readonly property string betaNote: "Beta: less tested on real devices. Check anything important another way."
+    readonly property bool betaCurrent: instruments.some(i => i.key === current && i.beta === true)
+    readonly property bool readoutShown: readout.visible
     onInstrumentsChanged: {
         if (!instruments.some(i => i.key === current))
             current = "ruler"
@@ -521,6 +530,15 @@ Rectangle {
                                 font.pixelSize: screen.side ? 20 : 18
                                 color: Theme.mutedText
                             }
+                        }
+                        Text {
+                            objectName: "measureBetaNote"
+                            Layout.fillWidth: true
+                            visible: screen.betaCurrent
+                            text: screen.betaNote
+                            font.pixelSize: 11
+                            color: Theme.mutedText
+                            wrapMode: Text.WordWrap
                         }
                     }
                     ActionButton {

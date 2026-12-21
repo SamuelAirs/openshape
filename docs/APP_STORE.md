@@ -285,8 +285,20 @@ editing a block below; limits from App Store Connect's reference). The
 listing tool on this PC reads the same marked blocks (`<!-- appstore:...
 -->`).
 
+**Changed on 2026-12-21 for 0.4.0** (each marked `changed 2026-12-21 for
+0.4.0 (beta labels)` above its block; re-apply them): the promotional
+text, the description, What's New, the beta description, What to Test and
+the review notes name **Level, Fold and Camera as beta** (the owner,
+2026-12-21: "Label them as beta"; no check of them on a device is
+recorded, and the app marks their tabs, docs/MEASURE.md "Beta"). What's
+New, What to Test and the review notes also say that STL import is not on
+the iPhone Duo yet (TD-185), and What to Test asks for the Level on any
+edge with rotation locked. The listing tool's file holds the texts of
+2026-12-19 until its chat takes these six blocks.
+
 **Changed on 2026-12-19 for 0.4.0** (each marked `changed 2026-12-19 for
-0.4.0` above its block; re-apply them): the promotional text and the
+0.4.0` above its block, or with the later date where the beta labels
+changed it again; re-apply them): the promotional text and the
 description (Measure: a new MEASURE section, Trace, 1:1 and STL import),
 the keywords (`ruler,level` in place of `knob,clip`), What's New, What to
 Test and the review notes (Measure, and why the camera is asked for), and
@@ -316,10 +328,10 @@ Parametric parts, STL and 3MF
 
 ### Promotional text (max 170 characters; can be changed any time without review)
 
-<!-- changed 2026-12-19 for 0.4.0: re-apply this block -->
+<!-- changed 2026-12-21 for 0.4.0 (beta labels): re-apply this block -->
 <!-- appstore:promotional-text max-chars=170 -->
 ```text
-New: Measure. A ruler at true size on the screen, a level, and sizes from a photo of a part beside a playing card, straight into your design. Then export STL or 3MF.
+New: Measure. A ruler at true size on the screen, a level (beta), and sizes from a photo of a part beside a playing card, straight into your design. Export STL or 3MF.
 ```
 
 ### Description (max 4,000 characters)
@@ -328,7 +340,7 @@ Accurate to what version 0.4.0 does (CHANGELOG.md 0.4.0 for Measure, checked
 against the code on 2026-12-19; the rest as checked for 0.3.0 on
 2026-10-31). Update it when a feature changes (guideline 2.3).
 
-<!-- changed 2026-12-19 for 0.4.0: re-apply this block -->
+<!-- changed 2026-12-21 for 0.4.0 (beta labels): re-apply this block -->
 <!-- appstore:description max-chars=4000 -->
 ```text
 FoldForm is precise 3D CAD for makers and 3D printing, made for touch. Measure the real thing with your phone, push and pull faces with a finger or Apple Pencil, sketch a profile and extrude it, and type exact sizes as you go. Every step stays editable.
@@ -336,7 +348,7 @@ FoldForm is precise 3D CAD for makers and 3D printing, made for touch. Measure t
 MEASURE
 • Ruler: a scale at true size on the screen, with two jaws for a part laid on the glass and a ring for round things. Check it once with a playing card.
 • Photo: lay a playing card or a sheet of A4 or Letter paper beside a part and take a photo. FoldForm straightens it as if seen from above; tap distances, circles and outlines at real size, and the part's height.
-• Level: a bubble, a slope, the angle between two surfaces. Fold, on iPhone Duo: the angle between its halves. Camera: distances and a box's size with ARKit.
+• In beta: Level (a bubble, a slope, the angle between two surfaces), Fold on iPhone Duo (the angle between its halves), Camera (distances and a box's size with ARKit).
 • What you measure goes into the design: into the size you are typing, as a named measurement (shelf_depth - 2), as a sketch at real size, or as the photo under your model.
 
 MODEL
@@ -392,9 +404,15 @@ Notes on the description:
   the value box docks, the view cube, the shell's wall thickness and
   "Everything can be undone" (the two-finger tap line says it). The iPhone Duo, Apple Pencil,
   FREE TO START and OPEN SOURCE lines are word for word as they were.
-  Level, Fold and Camera have one line between them: none has a recorded
-  check on a device yet (section 5, What to Test); if one fails the
-  owner's check, take its words out here (no new build needed).
+  Level, Fold and Camera have one line between them, headed "In beta"
+  since 2026-12-21 (the owner: "Label them as beta"; the app marks their
+  tabs): none has a recorded check on a device yet (section 5, What to
+  Test); if one fails the owner's check, take its words out here (no new
+  build needed). The text now has 3,988 of the 4,000 characters. "Import
+  STEP files and STL meshes" stands without the iPhone Duo's limit (no STL
+  import there yet, TD-185), which What's New, the user guide and the app
+  itself say: saying it here too takes about 25 characters, so something
+  else would have to go.
 - It mentions the Windows version once, at the end, because it is part of
   what OpenShape is. Guideline 2.3.10 forbids naming *other mobile
   platforms* and asks metadata to stay focused on the app; Windows is not a
@@ -449,18 +467,19 @@ shows the field for 0.3.0, this is the text. For later versions
 fixes"), shorten the version's section of CHANGELOG.md into one line per
 change a user can notice.
 
-<!-- changed 2026-12-19 for 0.4.0: re-apply this block -->
+<!-- changed 2026-12-21 for 0.4.0 (beta labels): re-apply this block -->
 <!-- appstore:whats-new max-chars=4000 -->
 ```text
 New: Measure. Your iPhone or iPad measures real things, and what it measures goes straight into the design. The ruler button in the top bar opens it, or Measure on Home.
 
 - Ruler: a scale at true size on the screen, with two jaws for a part laid on the glass and a ring for round things. Check with a card matches the scale to a playing card.
 - Photo: lay a playing card or a sheet of A4 or Letter paper beside a part and take a photo. FoldForm straightens it as if seen from straight above; tap distances, circles and outlines at real size. Height reads a part's height from the same photo.
-- Level: a bubble, a slope, an edge's angle and the angle between two surfaces. On iPhone Duo, Fold reads the angle between its two halves.
-- Camera: distances in a room, an outline on a surface, a box's width, depth and height (ARKit).
+- Level (beta): a bubble, a slope, an edge's angle and the angle between two surfaces. On iPhone Duo, Fold (beta) reads the angle between its two halves.
+- Camera (beta): distances in a room, an outline on a surface, a box's width, depth and height (ARKit).
+- Level, Fold and Camera are marked Beta: they are new and have had less testing on real devices, so check an important measurement another way.
 - Into the design: the ruler button in a value box takes a measurement there. Kept measurements can be added to the project and typed by name (shelf_depth - 2). An outline or a circle becomes a sketch at real size, and the straightened photo can lie under the model to design over.
 - Actual size (View) shows the model 1:1 on the screen: hold the real part against it. Trace turns a freehand stroke into lines, arcs or a circle.
-- File, Import STL brings meshes in as bodies.
+- File, Import STL brings meshes in as bodies (not yet on iPhone Duo).
 - FoldForm asks for the camera, for Measure only. Photos stay on your device, and FoldForm still collects no data.
 ```
 
@@ -495,7 +514,14 @@ camera 33 to 34 cm up, as a phone's main lens sees them (StoreScenes.cpp,
 `TablePhoto`). Everything FoldForm shows on them is its own work on that
 photo: the straightened view, the camera's height, the part's height and
 the lengths. The tabs are an iPhone's or iPad's (Ruler, Level, Photo,
-Camera; no Fold, which only an iPhone Duo has). **If you would rather show
+Camera; no Fold, which only an iPhone Duo has). The pictures were made on
+2026-12-19, before the beta labels: in the app a small "Beta" now stands
+under Level and Camera in that row, and the six Measure pictures show the
+row without it (the Ruler or Photo is open in each; none shows Level,
+Camera or Fold itself). They stay as they are: the owner's word on the
+Measure pictures, 2026-12-21, is "Fine as they are". Running the script
+again would redraw them with the marks, so until he asks for that, run it
+only for other pictures, by name. **If you would rather show
 real photos** (guideline 2.3.3 asks for the app in use, which this is):
 take the same three screens on your iPhone 16 Pro Max or 13-inch iPad and
 put them over `iphone-7`…`9` / `ipad-7`…`9`, then run
@@ -843,10 +869,10 @@ version usually do not. Builds expire after 90 days.
 
 ### Beta App Description
 
-<!-- changed 2026-12-19 for 0.4.0: re-apply this block -->
+<!-- changed 2026-12-21 for 0.4.0 (beta labels): re-apply this block -->
 <!-- appstore:beta-description max-chars=4000 -->
 ```text
-FoldForm is precise 3D CAD for makers and 3D printing, made for touch: measure the real thing with your phone (a ruler at true size, a level, sizes from a photo), push and pull faces, sketch with constraints, type exact sizes, add holes that fit screws and raised text, and export STL, 3MF or STEP. One app for iPhone and iPad.
+FoldForm is precise 3D CAD for makers and 3D printing, made for touch: measure the real thing with your phone (a ruler at true size, sizes from a photo, and a level in beta), push and pull faces, sketch with constraints, type exact sizes, add holes that fit screws and raised text, and export STL, 3MF or STEP. One app for iPhone and iPad.
 
 This beta is what will go on the App Store. Please model a real part you want to print and tell us what was hard to find, hard to tap, slow or missing. The app needs no account and collects no data; your projects and photos stay on your device (Files app, On My iPhone or On My iPad, FoldForm).
 ```
@@ -855,7 +881,10 @@ This beta is what will go on the App Store. Please model a real part you want to
 
 For 0.4.0 (2026-12-19: Measure; none of its tools has a recorded check on
 a device yet, so the text asks for each; its known limits are TD-176,
-TD-177, TD-178 and TD-183 in docs/TECHNICAL_DEBT.md). Before it: 0.3.3
+TD-177, TD-178 and TD-183 in docs/TECHNICAL_DEBT.md; 2026-12-21: Level,
+Fold and Camera are named as beta, the Level is asked for on any edge with
+rotation locked, and STL import on the iPhone Duo, TD-185, joins the known
+limits). Before it: 0.3.3
 (2026-11-14: 0.3.2 and the walls of a hole in a hollow part,
 holding one hole's walls, the view staying zoomed in; 0.3.2 was not
 submitted). For 0.3.2 (2026-11-13: selecting several faces, the view over
@@ -869,24 +898,25 @@ of the part; scroll arrows on the tool palettes). Build 59's checks passed
 on the owner's Duo (his Board ticks and log, 2026-11-03). Before: build 59
 (the loading card, the new look), 58 (the samples, the Duo's share card).
 
-<!-- changed 2026-12-19 for 0.4.0: re-apply this block -->
+<!-- changed 2026-12-21 for 0.4.0 (beta labels): re-apply this block -->
 <!-- appstore:what-to-test max-chars=4000 -->
 ```text
 FoldForm 0.4.0: Measure is new. Your iPhone or iPad measures real things and the measurement goes into the design. The ruler button in the top bar opens it (or Measure on Home).
 1. Ruler: tap Check with a card and match a playing card. Then lay a ruler or a part on the glass and set the two jaws: the length should be right to about half a millimeter. Tap Keep.
 2. Photo: put a playing card (or a sheet of A4 or Letter paper) beside a flat part on a table. Take photo from above, check the four corners, Straighten. Distance: tap the two ends of something whose size you know. Circle: three taps on a round edge.
 3. Photo, a thick part standing on a sheet of paper: tap Height, then where an upright edge meets the paper, then that edge's top. The height becomes the Part height, and a distance along the part's top now reads true.
-4. Level: lay the device flat, then stand it on an edge, and hold still until it says HELD. On iPhone Duo, Fold: bend the phone and read the angle.
-5. Camera: tap two points on a table and compare the distance with a tape measure.
+4. Level (beta): lay the device flat, then stand it on an edge (any of the four, also with rotation locked), and hold still until it says HELD: on a level table it reads near 0 each time. On iPhone Duo, Fold (beta): bend the phone and read the angle.
+5. Camera (beta): tap two points on a table and compare the distance with a tape measure.
 6. In a design, tap a face, then the ruler button in the value box: Measure opens. Measure something and tap Use: the value is typed for you. Keep a measurement, Add to project, then type its name in a value box.
 7. Photo, Place in design: the straightened photo lies under the model at true size.
-Known limits: a playing card's size is only known to about half a millimeter; Height is good to about 1 mm on a photo taken at a slant and less on one from straight above; a set of photo views is gone when FoldForm closes; a photo without lens data (opened from a file) offers no Height.
+Level, Fold and Camera are marked Beta: they are new and have had less testing on real devices, so what they read on yours helps most.
+Known limits: a playing card's size is only known to about half a millimeter; Height is good to about 1 mm on a photo taken at a slant and less on one from straight above; a set of photo views is gone when FoldForm closes; a photo without lens data (opened from a file) offers no Height; File, Import STL does not work on iPhone Duo yet (the app says so).
 Then send the log: Files app, FoldForm, Logs, openshape.log, Share. Screenshots with a note go from TestFlight; crash reports reach us automatically.
 ```
 
 ### Beta App Review notes (also used for App Review, section 6)
 
-<!-- changed 2026-12-19 for 0.4.0: re-apply this block -->
+<!-- changed 2026-12-21 for 0.4.0 (beta labels): re-apply this block -->
 <!-- appstore:review-notes max-bytes=4000 -->
 ```text
 FoldForm is a CAD (3D modeling) app for designing parts to 3D print. It needs no account or sign-in and makes no network connections of its own (only Apple's StoreKit for the in-app purchase); everything works offline. Links in Help and About open Safari.
@@ -904,9 +934,9 @@ A 2-minute test path (iPhone or iPad):
 
 Gestures: one finger on empty space orbits the view, two fingers pan and pinch to zoom, a two-finger tap undoes, a three-finger tap redoes.
 
-Measure (new in 0.4.0) and the camera: the ruler button in the top bar, or Measure on Home, opens tools that measure real things: Ruler (a scale at true size on the screen), Level (the motion sensors), Photo (a photo of a part beside a playing card or a sheet of paper, straightened so that sizes can be tapped on it), Camera (ARKit distances) and, on iPhone Duo, Fold (the hinge angle). FoldForm asks for the camera the first time Take photo or Camera is used and uses it only there; Choose photo uses the system photo picker and needs no permission. Photos and measurements stay on the device; nothing is uploaded. To try it: Measure, Photo, Take photo of a playing card lying on a table, Straighten, then tap two corners of the card: the distance reads about 89 mm.
+Measure (new in 0.4.0) and the camera: the ruler button in the top bar, or Measure on Home, opens tools that measure real things: Ruler (a scale at true size on the screen), Level (the motion sensors), Photo (a photo of a part beside a playing card or a sheet of paper, straightened so that sizes can be tapped on it), Camera (ARKit distances) and, on iPhone Duo, Fold (the hinge angle). Level, Camera and Fold are marked Beta in the app: they are new and have had less testing on real devices. FoldForm asks for the camera the first time Take photo or Camera is used and uses it only there; Choose photo uses the system photo picker and needs no permission. Photos and measurements stay on the device; nothing is uploaded. To try it: Measure, Photo, Take photo of a playing card lying on a table, Straighten, then tap two corners of the card: the distance reads about 89 mm.
 
-Features in this version: direct modeling (push/pull faces, fillets, chamfers, shell, offset, holes with screw presets, raised or engraved text), sketches with constraints and typed dimensions, extrude and revolve, move, rotate, align, mirror, pattern, construction axes and planes, union, subtract and intersect, an editable Model panel with the full history, Measure (above), STEP and STL import, STL, 3MF and STEP export through the share sheet, opening projects and STEP files from Files and Mail, recovery of unsaved work after a crash.
+Features in this version: direct modeling (push/pull faces, fillets, chamfers, shell, offset, holes with screw presets, raised or engraved text), sketches with constraints and typed dimensions, extrude and revolve, move, rotate, align, mirror, pattern, construction axes and planes, union, subtract and intersect, an editable Model panel with the full history, Measure (above), STEP and STL import (STL import is not on iPhone Duo yet; the app says so there), STL, 3MF and STEP export through the share sheet, opening projects and STEP files from Files and Mail, recovery of unsaved work after a crash.
 
 FoldForm is open source (Mozilla Public License 2.0): https://github.com/SamuelAirs/openshape. It uses the open-source libraries Open CASCADE Technology, Qt, PlaneGCS, Eigen, libzip and nlohmann/json and the Noto Sans font under their licenses (listed in About).
 ```
@@ -923,7 +953,11 @@ below are the launch's (0.3.0, build 54). For 0.4.0:
 - **The version page** is filled by the App Store chat from its tool's
   `apps/foldform.toml` (version 0.4.0, the texts of section 3, What's New,
   nine screenshots per size; `asc.py plan listing` and `plan screenshots`
-  ran as dry runs on 2026-12-19), on the owner's word only.
+  ran as dry runs on 2026-12-19), on the owner's word only. That file
+  holds the texts of 2026-12-19: the six blocks changed on 2026-12-21 (the
+  beta labels; section 3's first paragraph lists them) go into it first,
+  and `asc.py check --app foldform` then finds the listing and this page
+  the same again.
 - **App Review notes**: section 5's, which now say what the camera is for
   and give a one-minute Measure test.
 - **App Privacy** is unchanged ("Data Not Collected"); release stays manual.

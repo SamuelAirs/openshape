@@ -81,7 +81,9 @@ format (`.openshape`) keep that name.
   at true size on the screen, a level, sizes from a photo of a part beside
   a playing card or a sheet of paper (distances, circles, outlines and the
   part's height) and distances with ARKit; on iPhone Duo also the angle of
-  its fold. On Windows, the ruler, and Photo on an image you open.
+  its fold. On Windows, the ruler, and Photo on an image you open. The
+  level, the ARKit camera and the fold are marked Beta in 0.4: new, and
+  less tested on real devices.
 - A measurement goes into the size being typed, into the project as a
   named value any size accepts (`shelf_depth - 2`), into a sketch at real
   size, or under the model as the straightened photo.

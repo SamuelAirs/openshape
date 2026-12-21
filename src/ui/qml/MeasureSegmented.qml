@@ -10,11 +10,12 @@ import OpenShape
 // A segmented control: a track with one white segment for the current
 // choice (the Measure workspace's instruments, an instrument's modes).
 // Each segment is a button named `namePrefix + key`, as tall as a touch
-// target; icons show where every label still fits beside one.
+// target; icons show where every label still fits beside one. A choice
+// with `beta: true` gets a small "Beta" under its label.
 Rectangle {
     id: seg
 
-    // [{key, label, icon}]
+    // [{key, label, icon, beta}]
     property var model: []
     property string current: ""
     property string namePrefix: "segment_"
@@ -66,12 +67,16 @@ Rectangle {
                 required property var modelData
                 required property int index
                 readonly property bool selected: seg.currentIndex === index
+                // What a screen reader says for it: the mark with the name
+                // ("Level, beta").
+                readonly property string spokenName: modelData.beta === true ? modelData.label + ", beta" : modelData.label
                 objectName: seg.namePrefix + modelData.key
                 width: seg.segmentWidth
                 height: seg.height
                 hoverEnabled: true
                 focusPolicy: Qt.NoFocus
                 text: modelData.label
+                Accessible.name: spokenName
                 onClicked: seg.picked(modelData.key)
                 background: Rectangle {
                     anchors.fill: parent
@@ -90,12 +95,32 @@ Rectangle {
                             size: 17
                             color: button.selected ? Theme.accent : Theme.iconColor
                         }
-                        Text {
+                        // The label and, close under it, the mark. "Beta"
+                        // in its small type is narrower than the labels it
+                        // marks, so a marked segment needs no more width.
+                        Column {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: button.modelData.label
-                            font.pixelSize: 13
-                            font.weight: button.selected ? Font.DemiBold : Font.Normal
-                            color: button.selected ? Theme.text : Theme.mutedText
+                            spacing: -2
+                            Text {
+                                objectName: button.objectName + "Label"
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: button.modelData.label
+                                font.pixelSize: 13
+                                font.weight: button.selected ? Font.DemiBold : Font.Normal
+                                color: button.selected ? Theme.text : Theme.mutedText
+                            }
+                            Text {
+                                objectName: button.objectName + "Beta"
+                                visible: button.modelData.beta === true
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                // Its line without the room under the
+                                // baseline, which "Beta" does not use: the
+                                // pair stays well inside a desktop's row.
+                                height: 11
+                                text: "Beta"
+                                font.pixelSize: 9
+                                color: Theme.mutedText
+                            }
                         }
                     }
                 }

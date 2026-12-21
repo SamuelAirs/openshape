@@ -24,7 +24,9 @@
 // the calibration read back by a
 // new controller (as after a restart). Every instrument at phone, iPhone
 // Duo outer / inner / turned, iPad and desktop sizes, inside the safe area:
-// pictures measure_<instrument>_<size>.png.
+// pictures measure_<instrument>_<size>.png. Fold, Level and Camera are beta:
+// the mark under their names in the row (also at an iPhone SE's width), as a
+// screen reader hears it, and the line that says what it means.
 
 #include "app/AcceptanceRunner.h"
 #include "core/Math.h"
@@ -49,6 +51,7 @@
 #include <QtCore/QTemporaryDir>
 #include <QtCore/QTimer>
 #include <QtCore/QUrl>
+#include <QtGui/QAccessible>
 #include <QtGui/QImage>
 #include <QtGui/QPainter>
 #include <QtGui/QPainterPath>
@@ -59,6 +62,7 @@
 #include <array>
 #include <cmath>
 #include <memory>
+#include <optional>
 #include <vector>
 
 namespace os::app {
@@ -191,6 +195,95 @@ void checkLayout(AcceptanceRunner& r, const Size& s, const QString& where)
         r.check(close && close->width() >= 44 && close->height() >= 44 && tabs && tabs->height() >= 44,
                 say(where + QStringLiteral(": Close and the instruments are 44 px targets")));
     }
+}
+
+// The name a screen reader gets for an item, from Qt's accessibility
+// interface ("" for an item that has none); nothing in a build of Qt
+// without accessibility, where there is nobody to ask.
+std::optional<QString> heardName(QQuickItem* i)
+{
+#if QT_CONFIG(accessibility)
+    QAccessibleInterface* iface = i ? QAccessible::queryAccessibleInterface(i) : nullptr;
+    return iface ? iface->text(QAccessible::Name) : QString();
+#else
+    Q_UNUSED(i);
+    return std::nullopt;
+#endif
+}
+
+bool isBeta(const QString& key)
+{
+    return key == QStringLiteral("fold") || key == QStringLiteral("level") || key == QStringLiteral("camera");
+}
+
+// Fold, Level and Camera are marked Beta where they are picked (the owner's
+// word, 2026-12-21); the Ruler and Photo are not. Every name, and the mark
+// under it, lies inside its own tab's highlight, and a screen reader hears
+// the mark with the name ("Level, beta").
+void checkTabs(AcceptanceRunner& r, const QString& where)
+{
+    QStringList wrong;
+    int seen = 0, heardCount = 0;
+    for (const char* k : {"ruler", "fold", "level", "photo", "camera", "scan"}) {
+        const QString key = QString::fromLatin1(k);
+        const QString name = QStringLiteral("measureTab_") + key;
+        QQuickItem* tab = item(r, name);
+        if (!tab || !tab->isVisible())
+            continue;
+        ++seen;
+        const bool beta = isBeta(key);
+        QQuickItem* label = item(r, name + QStringLiteral("Label"));
+        QQuickItem* mark = item(r, name + QStringLiteral("Beta"));
+        // The highlight behind the current tab is 3 px inside it.
+        const QRectF room = sceneRect(tab).adjusted(2.5, 2.5, -2.5, -2.5);
+        if (!label || !label->isVisible() || !room.contains(sceneRect(label)))
+            wrong << key + QStringLiteral(": its name does not fit its tab");
+        if (!mark || mark->isVisible() != beta)
+            wrong << key + (beta ? QStringLiteral(": no Beta mark") : QStringLiteral(": a Beta mark"));
+        else if (beta && (mark->property("text").toString() != QStringLiteral("Beta") || !room.contains(sceneRect(mark)) || !label
+                          || sceneRect(mark).top() < sceneRect(label).center().y()))
+            wrong << key + QStringLiteral(": the mark is not under the name, inside the tab");
+        const QString expected = tab->property("text").toString() + (beta ? QStringLiteral(", beta") : QString());
+        const QString spoken = tab->property("spokenName").toString();
+        const std::optional<QString> heard = heardName(tab);
+        heardCount += heard ? 1 : 0;
+        if (spoken != expected || (heard && *heard != expected))
+            wrong << key + QStringLiteral(": read out as \"") + (heard ? *heard : spoken) + QLatin1Char('"');
+    }
+    r.check(seen >= 4 && wrong.isEmpty(), say(where + QStringLiteral(": Fold, Level and Camera are marked Beta, every name inside its tab")),
+            wrong.isEmpty() ? QStringLiteral("%1 tabs, %2 asked through the accessibility interface").arg(seen).arg(heardCount)
+                            : wrong.join(QStringLiteral("; ")));
+}
+
+// A beta instrument says once what Beta means: under the readout's caption,
+// or in the Camera itself while a narrow window has no readout yet. The
+// Ruler and Photo say nothing of it.
+void checkBetaNote(AcceptanceRunner& r, const QString& where, const QString& key)
+{
+    QQuickItem* note = item(r, QStringLiteral("measureBetaNote"));
+    QQuickItem* own = item(r, QStringLiteral("cameraBetaNote"));
+    const bool inReadout = note && note->isVisible();
+    const bool inCamera = own && own->isVisible();
+    if (!isBeta(key)) {
+        r.check(!inReadout && !inCamera, say(where + QStringLiteral(": no Beta line on this instrument")));
+        return;
+    }
+    QQuickItem* line = inReadout ? note : own;
+    const QString words = line ? line->property("text").toString() : QString();
+    const QRectF rect = sceneRect(line);
+    // Inside its card (the readout) or the instrument, and not under Keep.
+    const QRectF home = sceneRect(item(r, inReadout ? QStringLiteral("measureReadout") : QStringLiteral("measureInstrumentArea")))
+                            .adjusted(-0.5, -0.5, 0.5, 0.5);
+    QQuickItem* keep = item(r, QStringLiteral("measureKeep"));
+    const bool clear = !inReadout || !keep || !keep->isVisible() || !sceneRect(keep).intersects(rect);
+    r.check(inReadout != inCamera && words.startsWith(QStringLiteral("Beta: ")) && words.contains(QStringLiteral("real devices"))
+                && rect.height() > 0 && home.contains(rect) && clear,
+            say(where + QStringLiteral(": one line says what Beta means")),
+            QStringLiteral("%1, %2 x %3 pt")
+                .arg(inReadout && inCamera ? QStringLiteral("twice") : inReadout ? QStringLiteral("in the readout")
+                                           : inCamera ? QStringLiteral("in the Camera") : QStringLiteral("nowhere"))
+                .arg(rect.width())
+                .arg(rect.height()));
 }
 
 // The Ruler takes the window's long side where there is room (docs/MEASURE.md):
@@ -737,7 +830,11 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
                 say("SE: the scale an iPhone SE has"), AcceptanceRunner::num(measureOf(r).pointsPerMm()));
     });
     wait(steps, 3);
-    steps.push_back([&r] { r.check(r.tapItem(QStringLiteral("rulerCalibrate")), say("SE: tap Check with a card")); });
+    steps.push_back([&r] {
+        // The narrowest row of instruments: every name and mark in its tab.
+        checkTabs(r, QStringLiteral("SE"));
+        r.check(r.tapItem(QStringLiteral("rulerCalibrate")), say("SE: tap Check with a card"));
+    });
     wait(steps, 2);
     steps.push_back([&r] {
         r.check(shown(r, QStringLiteral("cardCalibration")), say("SE upright: the card check opens"));
@@ -1683,6 +1780,8 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
             wait(steps, 2);
             steps.push_back([&r, s, key] {
                 checkLayout(r, *s, s->name + QLatin1Char(' ') + key);
+                checkTabs(r, s->name + QLatin1Char(' ') + key);
+                checkBetaNote(r, s->name + QLatin1Char(' ') + key, key);
                 if (key == QStringLiteral("ruler") && s != &kPhone && s != &kDuoOuter)
                     checkRulerLongSide(r, *s);
                 if (key == QStringLiteral("ruler"))
@@ -1691,6 +1790,30 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
             });
             if (key == QStringLiteral("ruler") && unfolded)
                 addFoldCreaseSteps(steps, r, st, *s);
+            // A narrow window has no readout before the Camera's first
+            // result: the Camera says what Beta means itself until one is
+            // back (the outline again, as the pictures that follow expect).
+            if (key == QStringLiteral("camera") && (s == &kPhone || s == &kDuoOuter)) {
+                steps.push_back([&r] { measureOf(r).clearArResult(); });
+                wait(steps, 2);
+                steps.push_back([&r, s] {
+                    const QString where = s->name + QStringLiteral(" camera, no result yet");
+                    r.check(!shown(r, QStringLiteral("measureReadout")), say(where + QStringLiteral(": no readout")));
+                    checkBetaNote(r, where, QStringLiteral("camera"));
+                    checkLayout(r, *s, where);
+                    r.screenshot(QStringLiteral("measure_camera_%1_start").arg(s->name));
+                    r.check(press(r, *s, QStringLiteral("cameraStart")), say(where + QStringLiteral(": Start")));
+                });
+                wait(steps, 3);
+                steps.push_back([&r, s] {
+                    const QString where = s->name + QStringLiteral(" camera, its result back");
+                    r.check(measureOf(r).arResult().value(QStringLiteral("outcome")).toString() == QStringLiteral("done")
+                                && shown(r, QStringLiteral("measureReadout")),
+                            say(where + QStringLiteral(": the readout shows it")));
+                    checkBetaNote(r, where, QStringLiteral("camera"));
+                    checkLayout(r, *s, where);
+                });
+            }
         }
         steps.push_back([&r, s] {
             if (s->name == QStringLiteral("ipad")) {

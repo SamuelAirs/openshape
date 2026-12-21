@@ -11,7 +11,9 @@ Everything in 0.3.3 below, and:
 A ruler button in the top bar (and Measure on Home) opens a workspace of
 instruments that measure real things, and what they measure goes straight
 into the design (docs/MEASURE.md, docs/USER_GUIDE.md "Measuring real
-things").
+things"). **Fold, Level and Camera are beta**: they are new and have had
+less testing on real devices, so Measure marks their tabs **Beta** and says
+in each to check an important measurement another way.
 
 - **Ruler**: a scale at true size along the screen, two jaws for a thing
   laid on the glass, and a ring for round things (Make sketch draws that
@@ -23,13 +25,13 @@ things").
   can lie beside it: on the Duo unfolded, 141 mm along the top edge of the
   inner display, its fold marked, with **Open flat** when a length crosses
   the fold while the phone is bent.
-- **Fold** (iPhone Duo): the angle between the two halves from the hinge,
+- **Fold** (iPhone Duo; beta): the angle between the two halves from the hinge,
   and the bend; held once the phone is still for a second, with a tap you
   feel, so it can be read after measuring over an edge. HELD or LIVE over
   the number, a pill that fills while you keep still, and a line that says
   the rule show when it holds. **Gap**: something pinched between the free
   edges, calibrated with a playing card's side.
-- **Level**: a bubble and the slope lying down, an edge's angle standing
+- **Level** (beta): a bubble and the slope lying down, an edge's angle standing
   up, and the angle between two surfaces; held like the fold. **Calibrate**
   (end for end: two readings on any steady surface, the second with the
   phone turned half a turn) finds the motion sensors' offset and takes it
@@ -73,7 +75,7 @@ things").
   shows the previous photo faintly over the view (keep the card still, move
   the part, match it); 1×, 2× and the telephoto; the flash off. The photo that comes out is
   the same upright JPEG with its focal length (the zoom counted).
-- **Camera** (ARKit): distances in the room, an outline on a surface, or a
+- **Camera** (ARKit; beta): distances in the room, an outline on a surface, or a
   box's width, depth and height, to keep, sketch or make into a box.
 - **Into any value box**: a ruler button in the value box (and beside a
   sketch dimension) opens Measure for that value; **Use 42.3 mm** types the

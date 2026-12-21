@@ -148,6 +148,18 @@ Item {
                 onClicked: camera.m.startAr(camera.mode)
             }
         }
+        // What Beta on the Camera's tab means. The readout carries the line
+        // (MeasureScreen.betaNote); a narrow window has no readout before
+        // the first result, so until then it stands here.
+        Text {
+            objectName: "cameraBetaNote"
+            Layout.fillWidth: true
+            visible: camera.screen !== null && camera.screen.readoutShown === false
+            text: (camera.screen && camera.screen.betaNote) || ""
+            font.pixelSize: 11
+            color: Theme.mutedText
+            wrapMode: Text.WordWrap
+        }
 
         // The result.
         MeasureCard {
