@@ -21,12 +21,15 @@ is left, in order:
    minutes: open each, read one value. If one fails, say so before the
    tag: taking a tool out is one line (as Scan's was) and costs no extra
    build then.
-2. **Your word to tag.** The lead first runs the Windows release check on
-   this PC (half an hour; it opens windows, so when you are away from the
-   PC), then tags `v0.4.0` on `polish` (the
+2. **Your word to tag.** Before it, two things on this PC (2026-12-21,
+   PROJECT_STATUS.md): a small build fix, because the Windows release
+   build stops on a compiler warning in the parked Scan code, and the
+   installer test (two minutes; it opens the app's window twice, so when
+   you are away from the PC). Then the lead tags `v0.4.0` on `polish` (the
    changelog's 0.4.0 date is 2026-12-19: it changes to the tag's day if
    that is another day). The tag makes one iOS build and uploads it to
-   TestFlight, and one GitHub release draft; the build number is in the
+   TestFlight, and publishes the Windows release on GitHub at once (a
+   pre-release, public); the build number is in the
    iPad run's record (`python scripts/dev/ci_status.py status v0.4.0`).
 3. **Ten minutes on that build**: the list in PROJECT_STATUS.md, "0.4.0:
    the owner's check of the tag's build" (the same steps are *What to

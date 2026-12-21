@@ -1,9 +1,10 @@
 # Project status
 
-_Last updated: 2026-12-19 (FoldForm 0.3.3 is on the App Store; this
-branch, `polish`, is 0.4.0 with Measure and without Scan, ready to tag and
-not tagged). New here? Read the latest session report under "Handoff"
-first; "Blockers" below is the launch's history._
+_Last updated: 2026-12-21 (FoldForm 0.3.3 is on the App Store; this
+branch, `polish`, is 0.4.0 with Measure and without Scan, not tagged. The
+Windows release build stops on one compiler warning, found 2026-12-21: fix
+it before the tag). New here? Read `AGENTS.md`, then the two newest session
+reports under "Handoff"; "Blockers" below is the launch's history._
 
 ## Blockers: waiting on the owner
 
@@ -180,10 +181,101 @@ universal iPhone/iPad app runs on the owner's devices through TestFlight;
 since 2026-10-30 it is built with the iOS 27.1 SDK for the iPhone Duo. A
 free App Store release with an in-app purchase (FoldForm 0.3.0) went out
 on 2026-11-06; **0.3.3 is the version on the App Store, and 0.4.0
-(Measure) is ready on `polish`, waiting for the owner's word to tag**
-(session report of 2026-12-19).
+(Measure) is on `polish`, waiting for one build fix and the owner's word
+to tag** (session reports of 2026-12-21 and 2026-12-19).
 
 ## Handoff: where we left off
+
+### Session report (2026-12-21): the Windows release check without windows; one compile stop
+
+**Nothing is tagged, submitted, published or written to App Store Connect.
+No code changed.** Commits of this day are documents, with `[skip ci]`.
+
+**Ran on the PC** (`polish` `67b5aae`, the release preset against the own
+OpenCASCADE, GCC 16.2.0, `-j 10`, 12:59 to 13:14; logs in
+`build/relcheck-040-logs/`):
+- **The release build stops.** `cmake --preset msys2-ucrt64-release
+  -DOPENSHAPE_WARNINGS_AS_ERRORS=ON -DOPENSHAPE_BUILD_TOOLS=ON`, then the
+  build: `src/measure/ScanStereo.cpp:735` (`std::sort(costs, costs + nc)`
+  on `float costs[4]`, in the parked Scan engine) gives five
+  `-Warray-bounds` warnings at `-O3`, and warnings are errors. A view has
+  at most four pairs (line 623 clamps the neighbours to 1..4), so it reads
+  as a false alarm. `release.yml` builds the same way, and CI's compiler
+  was GCC 16.2.0 on 2026-12-19 (CI #79's log), so **the tag's Release run
+  would very likely fail at Build**: no Windows files, no GitHub release,
+  no iOS sources file. ci.yml's preset (`-O2`) does not show it, and the
+  release preset had never compiled Measure's code (0.3.x's checks ran on
+  branches without it).
+- **It is the only stop.** With `-DCMAKE_CXX_FLAGS=-Wno-error=array-bounds`
+  (every other warning still an error) all targets built, 4.5 minutes.
+- **On that build:** the headless suite 1006/1006 (`ctest -LE gui -j 8`,
+  103 s); the package `build/relcheck/OpenShape` (270 files, 193 MB,
+  `License gate: PASS`); a **test-build** installer
+  `build/relcheck/OpenShape-0.4.0-windows-x64-setup.exe` (45 MB, made with
+  `OPENSHAPE_TEST_DESKTOP_DIR=build/relcheck/desktop`; its Comments field
+  names that folder) and the zip. The build tree's cache is back to no
+  extra flags, so the next release build shows the stop again.
+- **Not run: the installer test** (it starts the app twice; Sam was at the
+  PC). From the repository root, when the PC is free (two minutes):
+
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\test-installer.ps1 -Setup build\relcheck\OpenShape-0.4.0-windows-x64-setup.exe -InstallDir build\relcheck\Programs\OpenShape -PackageDir build\relcheck\OpenShape -TestDesktopDir build\relcheck\desktop -Screenshot build\relcheck\installed.png -TestRunningApp
+  ```
+
+  Read beforehand, nothing started: OpenShape is not installed for this
+  user (the test refuses otherwise), and the owner's own desktop
+  `OpenShape.lnk` exists (the test checks it stays). `build/relcheck` also
+  holds 0.3.0's setup of 2026-10-31, which is **not** a test build: never
+  give that one to the test. 42 checks passed in earlier releases.
+
+**The fix, not applied** (a build file: the next lead's change, on Sam's
+word). In `src/measure/CMakeLists.txt`, after
+`openshape_set_warnings(openshape_measure)`:
+
+```cmake
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    # GCC 16 at -O3 reports std::sort on planeCost's four costs (-Warray-bounds).
+    set_source_files_properties(ScanStereo.cpp PROPERTIES COMPILE_OPTIONS "-Wno-array-bounds")
+endif()
+```
+
+Checked without touching the repository: the file compiled by hand with
+the release build's flags plus `-Wno-array-bounds` exits 0, and its object
+file is byte for byte the one today's tests ran on; in a scratch CMake
+project the option lands after `-Werror`, on that file only. Not checked:
+these lines in this repository's build. A bound in the loop (`if (nc == 4)
+break;`) did not quiet GCC.
+
+**App Store, reads only:** 0.3.3 live; newest build 0.4.0 (72); no written
+customer review; `asc.py check --app foldform`: listing matches its docs,
+limits OK; `new-version` dry run: one write (0.4.0, manual release); `plan
+listing` and `plan screenshots` still stop at "no editable iOS version";
+`ready`: three age-rating questions unanswered (Apple wants them for an
+update from 2027-01-15).
+
+**The order from here** (replaces steps 2 and 3 of the 2026-12-19 list
+below; steps 4 to 6 there stand). Each on Sam's word.
+1. The fix above; the release build again with no extra flag; `ctest -LE
+   gui`; package; installer; `test-installer.ps1`. Commit without `[skip
+   ci]` and push `polish`: CI and iPad compile (the iPad run takes a
+   number and uploads nothing). `gh workflow run release.yml --ref polish`
+   then builds the Windows release on GitHub's compiler and publishes
+   nothing (an artifact only).
+2. The changelog's date to the tag's day (`## 0.4.0 (YYYY-MM-DD)`), one
+   commit, pushed: documents only, no run. **This commit gets the tag, so
+   its message must not contain `[skip ci]`** (GitHub starts no run for a
+   tag whose commit says so) **or `[testflight]`**.
+3. `git tag -a v0.4.0 -m "FoldForm 0.4.0: Measure"` and `git push origin
+   v0.4.0`: the tag only. It starts iPad (the one new TestFlight build) and
+   Release (the public GitHub pre-release with the Windows files and
+   `OpenShape-0.4.0-ios-sources.tar`); not CI. Both rebuild their
+   libraries (GitHub holds caches for `polish` only, and a tag cannot read
+   those): allow 40 minutes for iPad, well over an hour for Release.
+4. Before anything goes to App Review: `gh release view v0.4.0 --json
+   isDraft,assets` lists `OpenShape-0.4.0-ios-sources.tar`.
+
+**Also this day:** `AGENTS.md` (with `CLAUDE.md` pointing to it) at the
+root: what to read, the commands, what starts a CI build.
 
 ### Session report (2026-12-19): 0.4.0 ready to tag, with Measure and without Scan
 
@@ -263,7 +355,8 @@ documents).**
   Sam was working at the PC and asked, through the coordinator, for
   FoldForm's runs on his desktop to stop ("it keeps stealing my mouse");
   from then on nothing that opens a window was started. It is owed
-  before the tag.
+  before the tag. (2026-12-21: run except the installer test, and the
+  build stops; the report above.)
 
 **CI.** One push of `polish` on 2026-12-19 (`400b856`; no `[testflight]`,
 not `main`) started two runs, both green: **CI #79** (Windows 19.7 min
@@ -326,7 +419,8 @@ last line on the Duo).**
 9. On the Duo: Fold reads the hinge's angle; the Ruler runs across the
    opened display.
 
-**Next, each on Sam's word. One more iOS build: the tag's.**
+**Next, each on Sam's word. One more iOS build: the tag's.** (Steps 2 and
+3 are replaced by "The order from here" in the 2026-12-21 report above.)
 1. (Optional, no build) Level, Camera and Fold on build 72.
 2. **The Windows release check, owed** (BUILDING.md, "Before tagging a
    release", step 4; about half an hour; it opens windows, so when Sam is

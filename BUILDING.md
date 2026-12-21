@@ -47,8 +47,9 @@ ctest --test-dir build/msys2-ucrt64 --output-on-failure
 ```
 
 `ctest` includes `acceptance_gui`, which opens the application window and
-drives it with synthetic input for ~20 s (it moves the mouse cursor, so
-don't use the machine meanwhile). On a machine without a desktop session,
+drives it with synthetic input for about 26 minutes (2026-12-19; it was
+~20 s in 2026-09; it moves the mouse cursor, so don't use the machine
+meanwhile). On a machine without a desktop session,
 skip it:
 
 ```bash
@@ -388,7 +389,8 @@ in the repository root.
    Verified 2026-09-25: 42/42 checks. The test installer puts its desktop
    shortcut into the given folder, not on the real desktop (where the
    owner's own `OpenShape.lnk` must stay untouched — the test checks that);
-   `release.yml` runs the test without the app launches. The uninstaller's
+   `release.yml` does not run it (GitHub only compiles; checked
+   2026-12-21). The uninstaller's
    temporary copy (`%TEMP%\~nsu*.tmp`) stays until Windows cleans up.
 
    The dialogs (license page, folder page, finish page checkboxes, "Run
@@ -588,9 +590,8 @@ bash scripts/ci/install-notes.sh 0.2.0 0.2.0 v0.2.0 signed                      
 
 ## macOS and iPad — built on GitHub's Macs
 
-A `macos` preset (Homebrew packages) exists; CI builds it with Apple Clang
-and runs the headless tests and the real-UI acceptance run on a GitHub Mac
-(`.github/workflows/ci.yml`). The universal iPhone/iPad app is built on
+A `macos` preset (Homebrew packages) exists; CI compiles it with Apple
+Clang on a GitHub Mac and runs no tests (`.github/workflows/ci.yml`). The universal iPhone/iPad app is built on
 GitHub's Macs and delivered through TestFlight (`.github/workflows/ipad.yml`,
 [docs/IPAD.md](docs/IPAD.md)). A build on a local Mac has not been tried.
 
