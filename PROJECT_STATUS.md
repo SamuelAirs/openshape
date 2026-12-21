@@ -448,6 +448,11 @@ list.)
    git fetch origin && git rev-parse origin/main origin/polish   # the same commit twice
    ```
 
+   Should the first of the two pushes start a run all the same, stop
+   there and leave `main` where it is until that is understood: a run on
+   `polish` uploads nothing, one on `main` uploads to TestFlight (it would
+   be a build of 0.4.1 by then, not a second one of 0.4.0).
+
    Then open
    https://github.com/SamuelAirs/openshape/blob/main/docs/PRIVACY.md: the
    heading "Measure: the camera, photos and sensors" is there. About's
