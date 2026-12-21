@@ -591,6 +591,25 @@ quits); FoldForm still collects no data (docs/PRIVACY.md). iOS asks once for the
 the photo library is read through the system picker, which needs no permission; motion sensors
 need none.
 
+What is kept, exactly (2026-12-21, review finding B5):
+- **While measuring**: the picked or taken photo (iOS: copied into `TempLocation/measure`;
+  Windows: read where it is) and the straightened picture (`straight_<pid>_<n>.png` there).
+  `forgetFile` removes one when it is replaced, cleared or its view removed; the destructor
+  removes the rest. iOS ends the app without a normal exit, so a session's last files can stay
+  in the temporary folder until iOS empties it; nothing clears that folder at start (on
+  Windows two FoldForm windows share it).
+- **A placed photo**: `addReferenceImage` reads the straightened file's bytes into the project
+  at once (`MeasureController::straightImageFile`; `placePhotoViews` passes each view's file).
+  The undo step (`AddReferenceImageCommand` holds the `ReferenceImage`), the recovery copy and
+  the project file (`references/<id>.png`) all take the bytes from the document, and
+  reopening the project reads them from its file: nothing reads the picture's file again.
+- **No other copy**. Until 2026-12-21 each placement also copied the picture to
+  `AppLocalDataLocation/measure/reference_<ms>.png` (Application Support on iOS: hidden, in
+  backups, there until the app was deleted) and nothing removed or read it. The copy is no
+  longer made, and `MeasureController` removes the ones earlier builds left when it starts
+  (`removeLeftoverPlacedCopies`). The `measure` and `measurephotoviews` scenarios check that a
+  placement leaves no copy there and that a start removes one.
+
 ## Not yet (TD-166 onward)
 
 - A live link from a step's value to a project measurement (today a name is copied as a

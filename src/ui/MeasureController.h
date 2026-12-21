@@ -358,10 +358,17 @@ public:
     Q_INVOKABLE QVariantMap circleFrom3(const QPointF& a, const QPointF& b, const QPointF& c) const;
     // The points in millimeters on the surface (x right, y down the view).
     Q_INVOKABLE QVariantList straightToMm(const QVariantList& points) const;
-    // A copy of the straightened photo that outlives the session (the
-    // session's own files are removed when it ends): for placing it in the
-    // design (AppController::addReferenceImage). "" when there is none.
-    Q_INVOKABLE QString keepStraightImage();
+    // The straightened photo's file, for placing it in the design:
+    // AppController::addReferenceImage reads the picture's bytes into the
+    // project at once (undo, the recovery copy and the project file take
+    // them from there), so the design needs no file of its own and none is
+    // kept. "" when there is none.
+    Q_INVOKABLE QString straightImageFile() const;
+    // Until 2026-12-21 every photo placed in a design left a copy in the
+    // app's data folder (measure/reference_*.png) that nothing read again
+    // and nothing removed. The ones still there, as full paths; the
+    // constructor removes them.
+    static QStringList leftoverPlacedCopies();
     // Find outline: the part lying on contrasting paper beside the card,
     // found in the straightened photo (in the background, photoBusy);
     // outlineFound() when done (foundOutline says what). A tap (px) picks
@@ -561,6 +568,8 @@ private:
     double measuredMmPerPixel() const { return straightMmPerPixel_ * heightScale(); }
     void setPhotoError(const QString& error);
     void forgetFile(const QString& file);
+    // At start: leftoverPlacedCopies() go (and their folder, once empty).
+    void removeLeftoverPlacedCopies();
     // The camera's latest photo is kept for the next one's overlay ("": none).
     void keepCameraPhoto(const QString& file);
 

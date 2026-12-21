@@ -1,6 +1,6 @@
 # FoldForm privacy policy
 
-_Last updated: 4 November 2026 (Measure: the camera, photos and motion sensors, used on your device only). Applies to FoldForm for iPhone and iPad
+_Last updated: 21 December 2026 (Measure: where a photo you measure on and a photo you place in a design are kept). Applies to FoldForm for iPhone and iPad
 (App Store and TestFlight) and FoldForm for Windows, version 0.2 and
 later._
 
@@ -21,7 +21,9 @@ FoldForm stores only what it needs to work, on your own device:
 | Settings: preferences, the list of recent projects, the view's projection, on Windows the window's position | the app's private settings (*Library/Preferences*) | the registry, `HKEY_CURRENT_USER\Software\OpenShape\OpenShape` |
 
 - A project file contains your model, its history, a small preview picture
-  of it and the FoldForm version that saved it. Exports (STL, 3MF, STEP)
+  of it, the FoldForm version that saved it, and any photos you placed in
+  the design as reference photos (the pictures themselves; see **Measure**
+  below). Exports (STL, 3MF, STEP)
   contain the shapes and, depending on the format, the names of your bodies
   and of the program that wrote them; a STEP file also records the date and
   time it was written. None of them contain your name, your device's name or where
@@ -43,13 +45,30 @@ FoldForm's **Measure** tools measure real things with your device. All of
 it happens on your device; nothing is uploaded, kept by us or shared:
 
 - **Photo**: a photo you take with the camera or choose from your photo
-  library is copied into FoldForm's temporary folder while you measure on
-  it, and iOS may delete that folder at any time. FoldForm reads only the
+  library is copied into FoldForm's temporary folder, and the straightened
+  picture FoldForm makes from it is written there too, so that you can
+  measure on them. FoldForm removes them when you choose another photo,
+  clear it or remove its view (the last photo taken stays until the next
+  one, for the *Last photo* overlay), and removes what is left when it
+  quits. iOS usually ends an app without letting it tidy up, so photos from
+  your last session can still be in that temporary folder afterwards; iOS
+  empties the folder on its own, and may do so at any time. On Windows the
+  photo is read where it is, and only the straightened picture is written
+  to the temporary folder (`%TEMP%\measure`). FoldForm reads only the
   photo you pick (the system's photo picker shows your library; FoldForm
   sees nothing else in it). iOS asks once whether FoldForm may use the
   camera; you can change that in *Settings → FoldForm*. On iPhone and iPad,
   Apple's Vision framework finds the reference card or sheet of paper in
   the photo on your device.
+- **A photo placed in a design** (*Place in design* and *Place views* in
+  Measure; on Windows also *File → Add Reference Photo*): the picture
+  becomes part of that project. It is saved in the project file and in the
+  recovery copy of unsaved work, and it goes wherever you send the project.
+  Deleting the photo in the Model panel and saving takes it out of the
+  project file. FoldForm keeps no other copy of it. (Test builds of
+  version 0.4 also left a copy of each placed photo in the app's private
+  data folder, *Library/Application Support*; FoldForm now removes those
+  copies when it starts.)
 - **Camera (AR)**: Apple's ARKit uses the camera (and the LiDAR scanner,
   where there is one) to find surfaces while the AR view is open. FoldForm
   keeps only the points you place and the lengths between them; no camera

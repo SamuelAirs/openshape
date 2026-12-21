@@ -441,7 +441,7 @@ Item {
             return
         }
         if (key === "placeImage") {
-            const file = m.keepStraightImage()
+            const file = m.straightImageFile()
             // The origin point (when one was tapped) at the plane's origin.
             const s = m.straightSize, mm = m.straightMmPerPixel
             const cx = origin ? (s.width / 2 - origin.x) * mm : 0

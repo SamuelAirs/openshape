@@ -190,6 +190,7 @@ MeasureController::MeasureController(AppController* app) : QObject(app), app_(ap
     // The window exists once QML has loaded; until MeasureScreen attaches
     // it, the scale is read from the primary screen.
     updateScale();
+    removeLeftoverPlacedCopies();
 }
 
 MeasureController::~MeasureController()
@@ -1019,18 +1020,43 @@ void MeasureController::clearPhoto()
     emit photoChanged();
 }
 
-QString MeasureController::keepStraightImage()
+QString MeasureController::straightImageFile() const
 {
-    if (straightFile_.isEmpty() || !QFileInfo::exists(straightFile_))
-        return {};
-    const QString folder = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + QStringLiteral("/measure");
-    QDir().mkpath(folder);
-    const QString copy = folder + QStringLiteral("/reference_%1.png").arg(QDateTime::currentMSecsSinceEpoch());
-    if (!QFile::copy(straightFile_, copy)) {
-        setPhotoError(QStringLiteral("The straightened photo couldn't be copied."));
-        return {};
-    }
-    return copy;
+    return !straightFile_.isEmpty() && QFileInfo::exists(straightFile_) ? straightFile_ : QString();
+}
+
+namespace {
+
+// Where earlier builds left their copies of placed photos.
+QString leftoverPlacedFolder()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + QStringLiteral("/measure");
+}
+
+} // namespace
+
+QStringList MeasureController::leftoverPlacedCopies()
+{
+    const QDir folder(leftoverPlacedFolder());
+    QStringList files;
+    if (!folder.exists())
+        return files;
+    for (const QString& name : folder.entryList({QStringLiteral("reference_*.png")}, QDir::Files))
+        files << folder.filePath(name);
+    return files;
+}
+
+void MeasureController::removeLeftoverPlacedCopies()
+{
+    const QStringList files = leftoverPlacedCopies();
+    if (files.isEmpty())
+        return;
+    int removed = 0;
+    for (const QString& file : files)
+        removed += QFile::remove(file) ? 1 : 0;
+    QDir().rmdir(leftoverPlacedFolder()); // only when nothing else is in it
+    OS_LOG(Info, App) << "measure: removed " << removed << " of " << files.size()
+                      << " copies of placed photos that earlier builds left in the app's data folder";
 }
 
 // ---------------------------------------------------------------- photo views
@@ -1203,18 +1229,15 @@ QPointF MeasureController::photoViewPlanePoint(int index, const QPointF& pixel) 
 
 int MeasureController::placePhotoViews(bool sketches)
 {
-    const QString folder = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + QStringLiteral("/measure");
-    QDir().mkpath(folder);
     int placed = 0;
     for (int i = 0; i < int(photoViews_.size()); ++i) {
         const PhotoView view = photoViews_[std::size_t(i)];
         if (view.straightFile.isEmpty() || !QFileInfo::exists(view.straightFile) || view.mmPerPixel <= 0)
             continue;
-        const QString copy = folder + QStringLiteral("/reference_%1_%2.png").arg(QDateTime::currentMSecsSinceEpoch()).arg(i);
-        if (!QFile::copy(view.straightFile, copy))
-            continue;
         const QPointF center = photoViewPlanePoint(i, QPointF(view.straightSize.width() / 2, view.straightSize.height() / 2));
-        if (!app_->addReferenceImage(copy, view.mmPerPixel, view.plane, center.x(), center.y()))
+        // The project takes the picture's bytes here; the view's own file
+        // stays the session's (straightImageFile).
+        if (!app_->addReferenceImage(view.straightFile, view.mmPerPixel, view.plane, center.x(), center.y()))
             continue;
         ++placed;
         madeLog_ << QStringLiteral("view %1 %2 %3 %4").arg(view.name, view.plane).arg(center.x(), 0, 'f', 2).arg(center.y(), 0, 'f', 2);

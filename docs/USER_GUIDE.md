@@ -984,9 +984,13 @@ large at the side with **Keep**.
   FoldForm takes only projects and STEP files shared from the Files app,
   so there the menu item says so. Import the STL on an iPad, another iPhone
   or the computer, or bring the part in as a STEP file.
-- Everything stays on your device: photos are kept in FoldForm's temporary
-  folder while you measure, and iOS asks once before FoldForm may use the
-  camera.
+- Everything stays on your device. A photo you measure on is kept in
+  FoldForm's temporary folder only while you measure: it goes when you
+  choose another or clear it, and iOS empties that folder on its own. A
+  photo you place in a design becomes part of that project and is saved
+  with it (and sent with it, if you share the project); FoldForm keeps no
+  other copy. iOS asks once before FoldForm may use the camera. The
+  [privacy policy](PRIVACY.md) says the rest.
 
 ---
 

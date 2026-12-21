@@ -42,8 +42,10 @@
 #include <QtCore/QCoreApplication>
 #include <QtCore/QDir>
 #include <QtCore/QFile>
+#include <QtCore/QFileInfo>
 #include <QtCore/QLineF>
 #include <QtCore/QSettings>
+#include <QtCore/QStandardPaths>
 #include <QtCore/QTemporaryDir>
 #include <QtCore/QTimer>
 #include <QtCore/QUrl>
@@ -1371,6 +1373,11 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
         const doc::ReferenceImage& photo = *refs.front();
         r.check(std::abs(photo.width - st->before) < 0.1, say("place: as wide as the straightened view (its pixels x mm per pixel)"),
                 QStringLiteral("%1 mm, expected %2").arg(photo.width).arg(st->before));
+        // The picture is in the project (saved with it, and what undo and
+        // the recovery copy use); no other copy of it is kept on the device.
+        r.check(photo.hasImage(), say("place: the project holds the picture itself"));
+        r.check(ui::MeasureController::leftoverPlacedCopies().isEmpty(), say("place: no copy of the photo is left in the app's data folder"),
+                QString::number(ui::MeasureController::leftoverPlacedCopies().size()));
         r.check(photo.plane == doc::ReferencePlane::XY, say("place: on the ground"));
         const QString id = QString::fromStdString(photo.id().toString());
         bool listed = false;
@@ -1729,10 +1736,23 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
         wait(steps, 1);
     }
 
-    // ---- after a restart: a new controller reads what was kept
+    // ---- after a restart: a new controller reads what was kept, and
+    // removes the copies of placed photos that builds before 2026-12-21
+    // left in the app's data folder (nothing reads them).
     steps.push_back([&r] {
         auto& m = measureOf(r);
+        const QString folder = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + QStringLiteral("/measure");
+        const QString leftover = folder + QStringLiteral("/reference_acceptance.png");
+        QDir().mkpath(folder);
+        QFile file(leftover);
+        const bool written = file.open(QIODevice::WriteOnly) && file.write("not a picture") > 0;
+        file.close();
+        r.check(written && ui::MeasureController::leftoverPlacedCopies().size() == 1,
+                say("restart: a copy of a placed photo, as an earlier build left it"),
+                QString::number(ui::MeasureController::leftoverPlacedCopies().size()));
         auto* fresh = new ui::MeasureController(&r.app());
+        r.check(!QFileInfo::exists(leftover) && ui::MeasureController::leftoverPlacedCopies().isEmpty(),
+                say("restart: a start removes the copies of placed photos that earlier builds left"));
         QStringList now, read;
         for (const QVariant& e : m.measurements())
             now << e.toMap().value(QStringLiteral("name")).toString() + QLatin1Char('=') + e.toMap().value(QStringLiteral("text")).toString();

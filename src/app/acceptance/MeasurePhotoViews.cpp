@@ -872,9 +872,13 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
         r.check(!shown(r, QStringLiteral("measureScreen")), say("place: the workspace closes into the design"));
         const auto& refs = r.app().document().references();
         r.check(refs.size() == 2, say("place: two reference photos"), QString::number(refs.size()));
+        // The pictures are in the project; no other copy is kept on the device.
+        r.check(ui::MeasureController::leftoverPlacedCopies().isEmpty(), say("place: no copies of the photos are left in the app's data folder"),
+                QString::number(ui::MeasureController::leftoverPlacedCopies().size()));
         if (refs.size() == 2) {
             const doc::ReferenceImage& top = *refs[0];
             const doc::ReferenceImage& front = *refs[1];
+            r.check(top.hasImage() && front.hasImage(), say("place: the project holds both pictures"));
             r.check(top.plane == doc::ReferencePlane::XY && front.plane == doc::ReferencePlane::XZ, say("place: the Top on the ground, the Front on the Front plane"));
             r.check(std::abs(top.width - st->views[0].size.width() * st->views[0].mmPerPixel) < 0.1
                         && std::abs(front.width - st->views[1].size.width() * st->views[1].mmPerPixel) < 0.1,
