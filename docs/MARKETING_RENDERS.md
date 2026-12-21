@@ -371,8 +371,8 @@ Two recordings no render can stand in for. One task each.
 **Before any capture:** build 54 or newer from TestFlight; **Focus** on
 (no notifications); Light appearance; battery charged (a full battery
 icon); the sample projects on the device: the six from the 6.9" set are on
-the PC in
-`C:\Users\ayers\OpenShape\build\appstore-screenshots\iphone-6-home\OpenShape\`
+the PC, in the repository's folder under
+`build\appstore-screenshots\iphone-6-home\OpenShape\`
 (Project box, Key tag, Mounting plate, Flange plate, Spacer M8, Pen cup);
 mail them to yourself or put them in iCloud Drive and open each in
 FoldForm. A screenshot is side button + volume up; send the originals

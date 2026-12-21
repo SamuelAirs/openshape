@@ -606,8 +606,9 @@ the 6.9" set (open each `iphone-*.png` beside you to match the view):
 6. **Home:** six projects with their previews (Project box, Key tag,
    Mounting plate, Flange plate, Spacer M8, Pen cup).
 
-The six projects the 6.9" set was made from are on the PC in
-`C:\Users\ayers\OpenShape\build\appstore-screenshots\iphone-6-home\OpenShape\` (`.openshape`
+The six projects the 6.9" set was made from are on the PC, in the
+repository's folder under
+`build\appstore-screenshots\iphone-6-home\OpenShape\` (`.openshape`
 files; until the next screenshot run or a clean build): email them to
 yourself or put them in iCloud Drive, then open each in FoldForm (after
 the purchase in step 8 of LAUNCH_CHECKLIST.md, so the one-project limit

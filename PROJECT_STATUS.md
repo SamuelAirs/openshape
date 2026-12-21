@@ -334,8 +334,8 @@ Connect.**
    a one-minute Measure test), the screenshots' section, a 0.4.0 note in
    "Submitting". docs/LAUNCH_CHECKLIST.md opens with 0.4.0's steps; the
    README lists Measure; BUILDING.md names the nine scenes; this page.
-5. **The App Store tool** (`C:\Users\ayers\AppStoreTool\apps\foldform.toml`,
-   its own repository, committed there by name): version 0.4.0, the texts
+5. **The App Store tool** (its `apps/foldform.toml`, in the tool's own
+   repository, committed there by name): version 0.4.0, the texts
    word for word from APP_STORE.md, eighteen screenshots, no build number.
    `asc.py check --app foldform`: "listing matches its docs and the
    FoldForm markers; limits OK". Dry runs (reads only): `new-version`
