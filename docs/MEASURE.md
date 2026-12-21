@@ -129,6 +129,22 @@ Plus, in the design itself:
   streams at a steady rate, so the level needs no tick. A hand that keeps the phone within 0.4
   degrees for 0.8 s after a hold would replace it; what the Duo's sensors give in a hand is
   for Sam's log to say (TD-166).
+- **Any of the four edges, rotation locked or not** (2026-12-21; until then a phone with
+  rotation locked read 90.0° standing on a long edge on a level shelf, because the angle was
+  taken from the window's bottom edge and the window had not turned). `tiltFrom` folds the
+  angle to the nearest quarter turn (`Tilt::edgeDeg`, -45 to 45) and says which of the
+  window's edges is down (`Tilt::edgeQuarter`); with the window's own turn that names the
+  device's edge (`standingEdge`: 0 its bottom, 1 its left, 2 its top, 3 its right), the same
+  whether the window turned with the phone or not. "Right end up" and "left end up" are as
+  seen facing the screen with that edge at the bottom. A window that has turned with the phone
+  reads exactly as before.
+- **Limits of standing** (TD-184): the edge nearest the ground is taken as the one the phone
+  stands on, so a slope steeper than 45° reads from the next edge round (a 60° ramp reads
+  30°); right at 45° the words flip between right and left end up and the reading may not
+  hold; with rotation locked the drawn edge is turned with the screen (the number and the
+  words are right). **Keep as reference** compares the two positions as the window sees them:
+  if the window turns between the two (rotation not locked, the phone turned onto another
+  edge), the angle shown is off by that turn. Keep and read with the phone the same way up.
 
 #### Level: calibrating and checking
 
@@ -153,12 +169,15 @@ the slope half their difference (on a 2° slope with a 0.5° offset the readings
   second. The result says the offset and the surface's slope; over 5° it is refused ("turn
   it in the same spot"). A second hold in the other posture (lying vs standing) or on
   another edge is ignored with a line saying so.
-- **Kept**: QSettings `measure/levelOffset/<screen>/lyingX|lyingY` and `.../edge<turn>`,
+- **Kept**: QSettings `measure/levelOffset/<screen>/lyingX|lyingY` and `.../edge<n>`,
   per screen like the ruler's scale (the Duo's displays apart). The offset belongs to the
   device, but gravity arrives turned into the window's frame, so `GravityReading::turn`
   (MeasureDevicesIos.mm: 0 upright, 1 landscape right, 2 upside down, 3 landscape left)
   turns the lying offset with the window (`windowToUpright` / `uprightToWindow`); standing
-  on another edge is another calibration (`edge<turn>`). Applied to the slope, the bubble
+  on another edge is another calibration (`edge<n>`, n the device's own edge from
+  `standingEdge`: 0 its bottom, 1 its left, 2 its top, 3 its right. Until 2026-12-21 n was
+  the window's turn, which is the same number whenever the window had turned with the phone,
+  so offsets kept before stay valid). Applied to the slope, the bubble
   and the edge; the angle to a kept position uses the corrected gravity too (an offset
   nearly cancels there anyway). **Reset** (in Calibrate's place once calibrated) forgets the posture shown. "Calibrated: 0.6°
   taken off lying" under the buttons says it is on.
@@ -169,7 +188,10 @@ the slope half their difference (on a 2° slope with a 0.5° offset the readings
   a level surface an offset gives two equal sizes.
 - The `measurelevelcal` acceptance scenario: a sensor 0.6° off on a 1.5° slope, Calibrate by
   taps (found within 0.05°), a level surface then reads 0.0 (also in landscape), Check
-  agrees, standing calibrated apart (0.4° on a 1.5° shelf), Reset, and Check reports 0.6°.
+  agrees, standing calibrated apart (0.4° on a 1.5° shelf), then standing on a long edge with
+  the window not turned (it reads the shelf's 1.9° and not 90°, is calibrated apart, reads
+  0.0 on a level shelf, and the same kept offset serves once the window turns), Reset, and
+  Check reports 0.6°.
 
 ### Photo
 

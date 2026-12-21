@@ -11,7 +11,8 @@ namespace os::measure {
 
 namespace {
 constexpr double kDeg = 180.0 / kPi;
-}
+int quarter(int turn) { return ((turn % 4) + 4) % 4; }
+} // namespace
 
 Tilt tiltFrom(const Gravity& g, double bubbleRangeDeg)
 {
@@ -31,9 +32,21 @@ Tilt tiltFrom(const Gravity& g, double bubbleRangeDeg)
     t.bubble = {std::clamp(-rollDeg / range, -1.0, 1.0), std::clamp(-pitchDeg / range, -1.0, 1.0)};
     // Standing: the bottom edge is level when gravity points straight down
     // the screen (+y); a lean of gravity to the left (x < 0) means the right
-    // end is higher.
-    t.edgeDeg = std::atan2(-n.x, n.y) * kDeg;
+    // end is higher. On another edge (the window not turned with the phone:
+    // rotation locked) the same angle is a quarter turn or two away, so it
+    // is folded to the nearest quarter turn and the quarter kept: gravity
+    // along +x is the window's right edge, level. The wrap at ±180 (the top
+    // edge) folds to the same small angle from either side.
+    const double fromBottom = std::atan2(-n.x, n.y) * kDeg;
+    const long turns = std::lround(fromBottom / 90.0);
+    t.edgeQuarter = quarter(int(turns));
+    t.edgeDeg = fromBottom - 90.0 * double(turns);
     return t;
+}
+
+int standingEdge(int edgeQuarter, int turn)
+{
+    return quarter(edgeQuarter + turn);
 }
 
 double angleBetween(const Gravity& a, const Gravity& b)
@@ -87,10 +100,6 @@ Gravity correctedLying(const Gravity& g, Vec2 offsetDeg)
     const Gravity c = fromLyingAngles(lyingAngles(g) - offsetDeg, g.z > 0);
     return {c.x * len, c.y * len, c.z * len};
 }
-
-namespace {
-int quarter(int turn) { return ((turn % 4) + 4) % 4; }
-} // namespace
 
 Gravity windowToUpright(const Gravity& g, int turn)
 {

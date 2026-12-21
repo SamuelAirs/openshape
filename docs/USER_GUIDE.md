@@ -852,8 +852,14 @@ large at the side with **Keep**.
   free edges; calibrate it once by pinching a playing card's short or long
   side. The reading shows how much one degree moves it.
 - **Level**: lying down, a bubble and the surface's slope; standing on an
-  edge, the edge's angle from level. **Keep as reference**, then lay the
-  phone on a second surface the same way round: the angle between the two.
+  edge, the edge's angle from level. Any of the four edges will do, also
+  with the phone's rotation locked: it reads from the edge nearest the
+  ground, up to 45° either way ("right end up" or "left end up", as you
+  face the screen with that edge at the bottom), so a slope steeper than
+  45° reads from the next edge round (a 60° ramp reads 30°). **Keep as
+  reference**, then lay the phone on a second surface the same way round:
+  the angle between the two (if the screen turns between the two, the angle
+  is off by that turn: keep the phone the same way up).
   Held like the fold: set it down, keep still, and it says HELD.
   **Calibrate** takes the motion sensors' small offset off, with no level
   surface needed: set the phone down on any steady surface and keep still,

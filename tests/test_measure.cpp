@@ -552,6 +552,82 @@ TEST(Level, OffsetsTurnWithTheWindow)
     EXPECT_NEAR(windowToUpright(window, 2).y, -1, 1e-12);
 }
 
+namespace {
+// Standing on the window's edge `quarter` (0 its bottom, 1 its left, 2 its
+// top, 3 its right) on a shelf whose right end is `deg` higher, the window
+// not turned with the phone: gravity in the window's frame.
+Gravity onEdge(int quarter, double deg)
+{
+    const double a = (deg + 90.0 * quarter) * kDeg;
+    return {-std::sin(a), std::cos(a), 0};
+}
+} // namespace
+
+TEST(Level, StandingOnAnyEdgeWithoutTheWindowTurning)
+{
+    // Rotation locked, the phone on its right edge: gravity along +x. It
+    // read 90 before the angle was folded to the nearest quarter turn.
+    const Tilt right = tiltFrom({1, 0, 0});
+    EXPECT_FALSE(right.lying);
+    EXPECT_NEAR(right.edgeDeg, 0, 1e-9);
+    EXPECT_EQ(right.edgeQuarter, 3);
+    const Tilt left = tiltFrom({-1, 0, 0});
+    EXPECT_NEAR(left.edgeDeg, 0, 1e-9);
+    EXPECT_EQ(left.edgeQuarter, 1);
+    // A shelf with its right end 1.5° up, then 1.5° down, on each edge.
+    for (int quarter = 0; quarter < 4; ++quarter) {
+        const Tilt up = tiltFrom(onEdge(quarter, 1.5));
+        EXPECT_FALSE(up.lying) << quarter;
+        EXPECT_NEAR(up.edgeDeg, 1.5, 1e-9) << quarter;
+        EXPECT_EQ(up.edgeQuarter, quarter);
+        const Tilt down = tiltFrom(onEdge(quarter, -1.5));
+        EXPECT_NEAR(down.edgeDeg, -1.5, 1e-9) << quarter;
+        EXPECT_EQ(down.edgeQuarter, quarter);
+    }
+    // The top edge: the angle from the bottom edge wraps at ±180 there, and
+    // both sides of the wrap read small, on the same edge.
+    const Tilt before = tiltFrom(onEdge(0, 179.5)), after = tiltFrom(onEdge(0, -179.5));
+    EXPECT_NEAR(before.edgeDeg, -0.5, 1e-9);
+    EXPECT_NEAR(after.edgeDeg, 0.5, 1e-9);
+    EXPECT_EQ(before.edgeQuarter, 2);
+    EXPECT_EQ(after.edgeQuarter, 2);
+    const Tilt top = tiltFrom({0, -1, 0});
+    EXPECT_NEAR(top.edgeDeg, 0, 1e-9);
+    EXPECT_EQ(top.edgeQuarter, 2);
+    // Never further than 45° from an edge.
+    for (int deg = -180; deg <= 180; deg += 7)
+        EXPECT_LE(std::abs(tiltFrom(onEdge(0, deg)).edgeDeg), 45.0 + 1e-9) << deg;
+    // Lying flat is as it was.
+    const Tilt flat = tiltFrom({0, 0, -1});
+    EXPECT_TRUE(flat.lying);
+    EXPECT_NEAR(flat.slopeDeg, 0, 1e-9);
+}
+
+TEST(Level, TheStandingEdgeIsTheDevicesWhicheverWayTheWindowIsTurned)
+{
+    // The device on each of its edges (0 bottom, 1 left, 2 top, 3 right) on
+    // a shelf 1.5° up at the right, seen through a window turned 0 to 3
+    // quarter turns: the reading and the device's edge are the same in all
+    // four, so a calibration kept with the window turned serves with
+    // rotation locked, and the other way round.
+    for (int deviceEdge = 0; deviceEdge < 4; ++deviceEdge) {
+        const Gravity upright = onEdge(deviceEdge, 1.5); // turn 0: the window's frame is the device's
+        for (int turn = 0; turn < 4; ++turn) {
+            const Tilt t = tiltFrom(uprightToWindow(upright, turn));
+            EXPECT_NEAR(t.edgeDeg, 1.5, 1e-9) << deviceEdge << " " << turn;
+            EXPECT_EQ(standingEdge(t.edgeQuarter, turn), deviceEdge) << turn;
+            // The window turned with the phone: its bottom edge, as before the fold.
+            if (turn == deviceEdge) {
+                EXPECT_EQ(t.edgeQuarter, 0);
+            }
+        }
+    }
+    EXPECT_EQ(standingEdge(3, 0), 3);
+    EXPECT_EQ(standingEdge(0, 3), 3);
+    EXPECT_EQ(standingEdge(2, 3), 1);
+    EXPECT_EQ(standingEdge(-1, 0), 3);
+}
+
 // ---------------------------------------------------------------- outlines
 
 TEST(Outline, SidesCornersAreaAndCentering)

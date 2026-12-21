@@ -27,13 +27,27 @@ struct Tilt {
     // +y down the screen, as a real bubble drifts to the high side).
     double slopeDeg = 0;
     Vec2 bubble;
-    // Standing on an edge: the angle of the screen's bottom edge from
-    // level (degrees, positive when the right end is higher), what a
-    // carpenter's level reads when held against a surface.
+    // Standing on an edge: the angle from level of the screen edge nearest
+    // the ground (degrees, -45..45, positive when its right end is higher as
+    // seen with that edge at the bottom), what a carpenter's level reads
+    // when held against a surface. The angle is folded to the nearest
+    // quarter turn, so a phone whose window does not turn with it (rotation
+    // locked) reads level on any of its four edges, as one whose window
+    // turns does.
     double edgeDeg = 0;
+    // Which edge of the window that is, in quarter turns: 0 its bottom, 1
+    // its left, 2 its top, 3 its right (see standingEdge()).
+    int edgeQuarter = 0;
 };
 
 Tilt tiltFrom(const Gravity& g, double bubbleRangeDeg = 10.0);
+
+// The device's own edge nearest the ground (0 its bottom, 1 its left, 2 its
+// top, 3 its right, as held upright), from the window's edge
+// (Tilt::edgeQuarter) and the window's quarter turns (windowToUpright's
+// `turn`). It is the same edge whether or not the window has turned with
+// the device, which is what a standing calibration is kept by.
+int standingEdge(int edgeQuarter, int turn);
 
 // The angle between two resting positions (degrees, 0..180): lay the phone
 // on one surface and keep it, lay it on another the same way round, and this

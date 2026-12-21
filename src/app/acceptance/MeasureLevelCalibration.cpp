@@ -9,7 +9,10 @@
 // within 0.05° and kept, a level surface then reads 0.0° (also with the
 // window turned to landscape: the offset belongs to the device); Check
 // reports the two readings agree; standing on an edge calibrated apart (0.4°
-// on a 1.5° shelf); Reset, and Check reports the 0.6° again. The steps and
+// on a 1.5° shelf); standing on a long edge with the window not turned
+// (rotation locked) reads the shelf and not 90°, is calibrated apart in the
+// device's own edge's slot, and that slot serves once the window turns;
+// Reset, and Check reports the 0.6° again. The steps and
 // the calibrated line at phone, iPhone Duo outer / inner / turned, iPad and
 // desktop sizes, inside the safe area with nothing over the bubble:
 // pictures measurelevelcal_<stage>_<size>.png.
@@ -100,9 +103,12 @@ measure::Gravity misread(const measure::Gravity& truth, Vec2 offsetDeg)
 }
 // Lying on the sloping surface, first way round or turned half a turn.
 measure::Gravity lying(bool turned) { return misread(measure::fromLyingAngles(turned ? kSlope * -1.0 : kSlope), kOffset); }
-measure::Gravity edge(double deg)
+// Standing on a shelf whose right end is `deg` higher, on the window's edge
+// `quarter` (0 its bottom, 1 its left, 2 its top, 3 its right; the window
+// not turned with the phone): gravity in the window's frame.
+measure::Gravity edge(double deg, int quarter = 0)
 {
-    const double a = deg * kPi / 180;
+    const double a = (deg + 90.0 * quarter) * kPi / 180;
     return {-std::sin(a), std::cos(a), 0};
 }
 
@@ -285,6 +291,55 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
     steps.push_back([&r] {
         auto& m = measureOf(r);
         r.check(std::abs(m.levelEdge()) < 0.02 && m.levelCalibrated(), say("standing: a level shelf reads 0.0°"), AcceptanceRunner::num(m.levelEdge()));
+    });
+
+    // ---- standing on a long edge, the window not turned (rotation locked):
+    // gravity runs along the window's x (its right edge is down). It reads
+    // the shelf, not 90°, and is calibrated apart, by the device's own edge.
+    steps.push_back([&r, st] {
+        push(st, edge(kShelf + kEdgeOffset, 3), 0, 3);
+        auto& m = measureOf(r);
+        r.check(!m.levelLying() && std::abs(m.levelEdge() - (kShelf + kEdgeOffset)) < 1e-6,
+                say("long edge, the window not turned: the shelf's 1.9°, not 90°"), AcceptanceRunner::num(m.levelEdge()));
+        r.check(!m.levelCalibrated(), say("long edge: not calibrated (apart from the bottom edge)"));
+    });
+    wait(steps, 1);
+    steps.push_back([&r] { r.check(r.tapItem(QStringLiteral("levelCalibrate")), say("long edge: tap Calibrate")); });
+    steps.push_back([st] { push(st, edge(kShelf + kEdgeOffset, 3)); });
+    steps.push_back([&r] { r.check(measureOf(r).levelCalStep() == 2 && r.tapItem(QStringLiteral("levelCalTurned")), say("long edge: held; tap Turned")); });
+    steps.push_back([st] { push(st, edge(-kShelf + kEdgeOffset, 3)); });
+    wait(steps, 1);
+    steps.push_back([&r] {
+        auto& m = measureOf(r);
+        r.check(m.levelCalStep() == 3 && std::abs(m.levelCalFound() - kEdgeOffset) < 0.05, say("long edge: the 0.4° offset found"),
+                AcceptanceRunner::num(m.levelCalFound()) + QStringLiteral(": ") + m.levelCalResult());
+        QSettings settings;
+        bool right = false, bottom = false;
+        for (const QString& key : settings.allKeys()) {
+            if (!key.startsWith(QStringLiteral("measure/levelOffset/")))
+                continue;
+            right = right || key.endsWith(QStringLiteral("/edge3"));
+            bottom = bottom || key.endsWith(QStringLiteral("/edge0"));
+        }
+        r.check(right && bottom, say("long edge: kept for the device's right edge, beside the bottom edge's"));
+        r.check(r.tapItem(QStringLiteral("levelCalDone")), say("long edge: Done"));
+    });
+    steps.push_back([st] { push(st, edge(kEdgeOffset, 3)); });
+    wait(steps, 1);
+    steps.push_back([&r, st] {
+        auto& m = measureOf(r);
+        r.check(std::abs(m.levelEdge()) < 0.02 && m.levelCalibrated() && text(r, QStringLiteral("levelValue")) == QStringLiteral("0.0"),
+                say("long edge: a level shelf reads 0.0°"), AcceptanceRunner::num(m.levelEdge()) + QStringLiteral(", shown ") + text(r, QStringLiteral("levelValue")));
+        // The same edge once the window has turned with the phone (three
+        // quarter turns: its bottom edge is the device's right): the same
+        // kept offset.
+        push(st, measure::uprightToWindow(edge(kEdgeOffset, 3), 3), 3, 3);
+        r.check(std::abs(m.levelEdge()) < 0.02 && m.levelCalibrated(), say("long edge: the same calibration once the window turns"),
+                AcceptanceRunner::num(m.levelEdge()));
+        // The other long edge has none of its own.
+        push(st, edge(kEdgeOffset, 1), 0, 3);
+        r.check(std::abs(m.levelEdge() - kEdgeOffset) < 1e-6 && !m.levelCalibrated(), say("long edge: the other long edge keeps its own"),
+                AcceptanceRunner::num(m.levelEdge()));
     });
 
     // ---- Reset (lying), and Check reports the offset again

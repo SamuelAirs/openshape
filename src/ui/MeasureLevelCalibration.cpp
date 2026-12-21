@@ -8,6 +8,9 @@
 // half their sum as the sensor's offset (QSettings, per screen; lying and
 // standing apart, standing per edge) and takes it off every later reading;
 // Check reports how far the two disagree with the offset already taken off.
+// A standing offset belongs to the device's own edge (measure::standingEdge):
+// the same slot whether the window has turned with the phone or rotation is
+// locked and it has not.
 
 #include "core/Log.h"
 #include "ui/MeasureController.h"
@@ -33,9 +36,14 @@ int quarter(int turn) { return ((turn % 4) + 4) % 4; }
 
 } // namespace
 
-QString MeasureController::levelCalKey(bool lying) const
+int MeasureController::standingEdge() const
 {
-    return QLatin1String(kLevelKey) + screenKey_ + (lying ? QStringLiteral("/lying") : QStringLiteral("/edge%1").arg(quarter(gravityTurn_)));
+    return measure::standingEdge(tilt_.edgeQuarter, gravityTurn_);
+}
+
+QString MeasureController::levelCalKey(bool lying, int edge) const
+{
+    return QLatin1String(kLevelKey) + screenKey_ + (lying ? QStringLiteral("/lying") : QStringLiteral("/edge%1").arg(quarter(edge)));
 }
 
 void MeasureController::loadLevelCalibration()
@@ -77,20 +85,22 @@ void MeasureController::applyLevelCorrection()
         gravity_ = measure::uprightToWindow(measure::correctedLying(upright, levelCal_.lyingOffset), gravityTurn_);
     }
     tilt_ = measure::tiltFrom(gravity_);
-    if (!raw.lying && levelCal_.edgeKept[std::size_t(gravityTurn_)])
-        tilt_.edgeDeg = measure::relativeEdgeAngle(raw.edgeDeg, levelCal_.edgeOffset[std::size_t(gravityTurn_)]);
+    // Standing: the offset kept for the device's edge it stands on.
+    const std::size_t edge = std::size_t(measure::standingEdge(raw.edgeQuarter, gravityTurn_));
+    if (!raw.lying && levelCal_.edgeKept[edge])
+        tilt_.edgeDeg = measure::relativeEdgeAngle(raw.edgeDeg, levelCal_.edgeOffset[edge]);
 }
 
 bool MeasureController::levelCalibrated() const
 {
-    return tilt_.lying ? levelCal_.lyingKept : levelCal_.edgeKept[std::size_t(quarter(gravityTurn_))];
+    return tilt_.lying ? levelCal_.lyingKept : levelCal_.edgeKept[std::size_t(standingEdge())];
 }
 
 double MeasureController::levelOffset() const
 {
     if (!levelCalibrated())
         return 0;
-    return tilt_.lying ? levelCal_.lyingOffset.length() : std::abs(levelCal_.edgeOffset[std::size_t(quarter(gravityTurn_))]);
+    return tilt_.lying ? levelCal_.lyingOffset.length() : std::abs(levelCal_.edgeOffset[std::size_t(standingEdge())]);
 }
 
 void MeasureController::startLevelCalibration()
@@ -146,7 +156,7 @@ void MeasureController::resetLevelCalibration()
         settings.remove(levelCalKey(true) + QStringLiteral("X"));
         settings.remove(levelCalKey(true) + QStringLiteral("Y"));
     } else {
-        settings.remove(levelCalKey(false));
+        settings.remove(levelCalKey(false, standingEdge()));
     }
     loadLevelCalibration();
     OS_LOG(Info, App) << "measure: level calibration reset (" << (lying ? "lying" : "standing") << ")";
@@ -171,13 +181,17 @@ void MeasureController::levelCalHold()
             ++n;
         }
     const measure::Gravity raw = n > 0 ? measure::Gravity{sum.x / n, sum.y / n, sum.z / n} : rawGravity_;
-    const bool lying = measure::tiltFrom(raw).lying;
+    const measure::Tilt rawTilt = measure::tiltFrom(raw);
+    const bool lying = rawTilt.lying;
     const int turn = gravityTurn_;
+    // Standing: the device's edge it stands on, the same whether or not the
+    // window has turned with it; the reading stays in the window's frame.
+    const int edge = measure::standingEdge(rawTilt.edgeQuarter, turn);
     const measure::Gravity reading = lying ? measure::windowToUpright(raw, turn) : raw;
 
     if (levelCal_.step == 1) {
         levelCal_.firstLying = lying;
-        levelCal_.firstTurn = turn;
+        levelCal_.firstEdge = edge;
         levelCal_.first = reading;
         levelCal_.step = 2;
         levelCal_.result.clear();
@@ -185,7 +199,7 @@ void MeasureController::levelCalHold()
                           << "): " << raw.x << ", " << raw.y << ", " << raw.z;
         return;
     }
-    if (lying != levelCal_.firstLying || (!lying && turn != levelCal_.firstTurn)) {
+    if (lying != levelCal_.firstLying || (!lying && edge != levelCal_.firstEdge)) {
         levelCal_.result = levelCal_.firstLying ? QStringLiteral("Lay it down, as before.")
                            : lying              ? QStringLiteral("Stand it on its edge, as before.")
                                                 : QStringLiteral("Stand it on the same edge as before.");
@@ -220,8 +234,8 @@ void MeasureController::levelCalHold()
             }
         }
     } else {
-        const double e1 = measure::tiltFrom(levelCal_.first).edgeDeg, e2 = measure::tiltFrom(reading).edgeDeg;
-        const std::size_t ti = std::size_t(turn);
+        const double e1 = measure::tiltFrom(levelCal_.first).edgeDeg, e2 = rawTilt.edgeDeg;
+        const std::size_t ti = std::size_t(edge);
         if (check) {
             const double off = levelCal_.edgeKept[ti] ? levelCal_.edgeOffset[ti] : 0.0;
             const double a = measure::relativeEdgeAngle(e1, off), b = measure::relativeEdgeAngle(e2, off);
@@ -236,7 +250,7 @@ void MeasureController::levelCalHold()
             } else {
                 levelCal_.edgeOffset[ti] = r.offsetDeg.x;
                 levelCal_.edgeKept[ti] = true;
-                settings.setValue(levelCalKey(false), r.offsetDeg.x);
+                settings.setValue(levelCalKey(false, edge), r.offsetDeg.x);
                 levelCal_.found = std::abs(r.offsetDeg.x);
                 levelCal_.result = QStringLiteral("It read ") + deg(levelCal_.found) + QStringLiteral(" off on this edge; that is taken off from now on. The surface sloped ")
                                    + deg(r.slopeDeg.x) + QStringLiteral(".");

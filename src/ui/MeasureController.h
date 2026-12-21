@@ -540,7 +540,10 @@ private:
     void applyLevelCorrection(); // gravity_ and tilt_ from rawGravity_
     void levelCalHold();
     void loadLevelCalibration();
-    QString levelCalKey(bool lying) const;
+    // The device's edge the phone stands on (measure::standingEdge): the
+    // slot of its standing offset.
+    int standingEdge() const;
+    QString levelCalKey(bool lying, int edge = 0) const;
     double now() const;
     void loadCaliper();
     double defaultCaliperArm() const;
@@ -607,7 +610,8 @@ private:
     double levelProgress_ = 0;
     bool levelArmed_ = true;
     // The level's calibration: the offsets kept (lying: both components in
-    // the device's upright frame; standing: per edge, the window's turn),
+    // the device's upright frame; standing: per edge of the device, 0 its
+    // bottom, 1 its left, 2 its top, 3 its right: measure::standingEdge),
     // the raw readings of the last second, and a calibration or check under way.
     struct LevelCalibration {
         Vec2 lyingOffset;
@@ -619,7 +623,7 @@ private:
         QString mode;
         int step = 0;
         bool firstLying = true;
-        int firstTurn = 0;
+        int firstEdge = 0; // standing: the device's edge of the first reading
         measure::Gravity first; // upright frame (lying) or the window's (standing)
         QString result;
         double found = std::numeric_limits<double>::quiet_NaN();
