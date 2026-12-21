@@ -114,7 +114,7 @@ Rectangle {
         font.pixelSize: 14
         color: calibration.problem !== "" ? Theme.error : Theme.mutedText
         text: calibration.problem !== "" ? calibration.problem
-            : calibration.turnSideways ? "Turn the phone sideways: held upright, this screen is too short for the card's outline."
+            : calibration.turnSideways ? "Turn the phone sideways, with its rotation lock off: held upright, this screen is too short for the card's outline."
             : "Lay a playing card on the outline, its short edge on the outline's " + (area.vertical ? "top" : "left")
               + " edge, then drag the handle to the card's other end."
     }

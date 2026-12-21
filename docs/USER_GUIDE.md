@@ -848,7 +848,8 @@ spirit level, a tape measure). The Ruler and Photo carry no mark.
   iPhone Duo's two displays each get their own). On a small phone held
   upright (an iPhone SE, the iPhone Duo folded) the card's outline is
   longer than the screen has room for, and FoldForm says to turn the phone
-  sideways. On an iPad mini (5th generation) do this check before you
+  sideways (with the phone's rotation lock off, or the screen does not
+  turn with it). On an iPad mini (5th generation) do this check before you
   trust the ruler: its estimated scale is about a quarter off until then.
 - **Fold** (iPhone Duo; beta): the angle between the two halves. Rest the halves
   on two faces, inside a corner or over an edge, and keep still: the pill

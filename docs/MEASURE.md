@@ -109,10 +109,12 @@ Plus, in the design itself:
   - **A small phone held upright** (an iPhone SE, 375 x 667 pt; the Duo's outer display): the
     card's outline, 88.9 mm, is longer than the room under the top row and the instructions,
     and its far end and the handle would be below the screen. There the instructions say
-    "Turn the phone sideways" (`CardCalibration.turnSideways`, from the window and the scale);
-    sideways the outline's long side and the handle are on the screen, which is all the check
-    uses (the card's short side runs off the bottom on those screens). The `measure`
-    acceptance scenario checks both ways round at 375 x 667 with an SE's scale.
+    "Turn the phone sideways, with its rotation lock off" (`CardCalibration.turnSideways`, from
+    the window and the scale; with the lock on the window does not turn, and nothing else
+    would tell the person why); sideways the outline's long side and the handle are on the
+    screen, which is all the check uses (the card's short side runs off the bottom on those
+    screens). The `measure` acceptance scenario checks both ways round at 375 x 667 with an
+    SE's scale.
   - **iPad mini (5th generation)**: it has the 9.7-inch iPads' size in points (768 x 1024) at
     the mini's 326 ppi, and the table cannot tell it from them without the model's name, so
     its estimated scale is about 23 % off (a 100 mm part reads about 123 mm, and View → Actual
