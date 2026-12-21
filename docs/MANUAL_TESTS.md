@@ -12,19 +12,36 @@ for the sensors and the camera). After the round, send the log (Files app,
 FoldForm, Logs, openshape.log): its `Measure:` lines say what the hinge, the
 motion sensors, Vision and ARKit reported.
 
+Fold, Level and Camera are marked **Beta** in 0.4.0 (the owner's word,
+2026-12-21: no check of them on a device is recorded yet): a small "Beta"
+under their names in the row of tabs, and one line in each ("Beta: less
+tested on real devices. Check anything important another way."). Checks 2,
+3, 5, 12 and 19 below are theirs. The mark comes off a tool once its
+checks are done, on the owner's word: `beta: true` out of its entry in
+`MeasureScreen.qml` (`instruments`), the acceptance run's `isBeta`, and
+the label out of the texts (docs/TECHNICAL_DEBT.md, TD-187).
+
 1. **Ruler and the card check.** Measure (the ruler at the top) → Ruler →
    Check with a card: lay a playing card on the outline (build 63 on; 62
    drew a debit/credit card) and stretch it to the card's edges, Done. Then
    measure the card's short side with the jaws: 63.5 mm should read
    63.4–63.6. Do it on the Duo's outer display and on
    the inner one (each keeps its own scale); say how far the estimate was off
-   (the percentage the card check showed).
+   (the percentage the card check showed). With the Duo folded and held
+   upright (and on an iPhone SE) the card's outline is longer than the
+   screen has room for: the card says to turn the phone sideways, with its
+   rotation lock off. Do the check that way there.
 2. **Fold (the Duo).** Fold tab: open and close the phone slowly; the angle
    follows. Rest it on a box's corner (over the edge, screens on the faces),
    keep still until you feel the tap, lift and read: about 90°. Gap: Calibrate
    with a card, then pinch the card's other side and something you know.
 3. **Level.** Lay the phone on a table (the bubble near the middle), on a
-   book propped up (the slope), stand it on its edge.
+   book propped up (the slope), stand it on its bottom edge (near 0). Then
+   turn the phone's rotation lock on and stand it on each long edge and on
+   its top: near 0 every time, HELD when still (the side buttons can lift
+   one end a little). Until 2026-12-21 a long edge read 90 with the lock
+   on. The drawn edge stays turned with the screen there; say whether that
+   is in the way.
 4. **Photo.** Choose photo, and Take photo: a playing card (or a sheet of
    A4 or Letter paper) flat on a table beside a part. Did the four corners
    land on the card by themselves? Straighten, then Outline the part (tap the
@@ -133,8 +150,9 @@ motion sensors, Vision and ARKit reported.
     lying down") and the surface's slope. Check again: now "off by" should
     be 0.1° or less. Tell me the offset, and whether the two Checks agree
     with the Calibrate. Same standing on the long edge (Check, then
-    Calibrate). Reset brings back the raw reading. A pencil line around
-    the phone helps put it back in the same spot.
+    Calibrate; each of the phone's four edges keeps its own offset, with
+    the rotation lock on or off). Reset brings back the raw reading. A
+    pencil line around the phone helps put it back in the same spot.
 20. *(Scan on Legal paper and a lined pad: not in 0.4.0, parked with Scan;
     docs/SCAN.md.)*
 

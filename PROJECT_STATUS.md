@@ -1,10 +1,14 @@
 # Project status
 
-_Last updated: 2026-12-21 (FoldForm 0.3.3 is on the App Store; this
-branch, `polish`, is 0.4.0 with Measure and without Scan, not tagged. The
-Windows release build stops on one compiler warning, found 2026-12-21: fix
-it before the tag). New here? Read the two newest session reports under
-"Handoff", then BUILDING.md ("Windows" steps 3, 5 and 6, "What a push
+_Last updated: 2026-12-21, afternoon (FoldForm 0.3.3 is on the App Store;
+this branch, `polish`, is 0.4.0 with Measure and without Scan, not tagged.
+Its last round before the tag is written and read through but **not yet
+compiled or run**: Fold, Level and Camera marked Beta on the owner's word,
+the Level reading level on any edge with rotation locked, four smaller
+fixes from a review, and the fix for the release build's stop. The build
+stage in the newest session report comes first; the tag waits for it and
+for the owner's word). New here? Read the three newest session reports
+under "Handoff", then BUILDING.md ("Windows" steps 3, 5 and 6, "What a push
 starts on GitHub", "Before tagging a release") and the first page of
 docs/LAUNCH_CHECKLIST.md; "Blockers" below is the launch's history._
 
@@ -183,10 +187,371 @@ universal iPhone/iPad app runs on the owner's devices through TestFlight;
 since 2026-10-30 it is built with the iOS 27.1 SDK for the iPhone Duo. A
 free App Store release with an in-app purchase (FoldForm 0.3.0) went out
 on 2026-11-06; **0.3.3 is the version on the App Store, and 0.4.0
-(Measure) is on `polish`, waiting for one build fix and the owner's word
-to tag** (session reports of 2026-12-21 and 2026-12-19).
+(Measure) is on `polish`, waiting for the build stage of its last round
+and the owner's word to tag** (the session reports of 2026-12-21,
+afternoon and morning, and of 2026-12-19).
 
 ## Handoff: where we left off
+
+### Session report (2026-12-21, afternoon): the last round before the tag, written and not yet built
+
+**Written and read through; not compiled, not linked, not run.** This
+round was allowed no build and no test run (the PC was taken by other
+work). What a tool did check: every changed C++ file with `g++
+-fsyntax-only` and its own compile command from the last build's tree
+(eight files, the two changed headers through them); every changed QML
+file with `qmllint` (ten files: it parses them, against the last build's
+type list); `check_appstore_texts.py` (13 of 13 inside Apple's limits);
+`check_lambda_captures.py` (only the known line, `Duo.cpp:534`); the tag
+day's text edits on scratch copies of the two files. Everything else is
+reading and arithmetic. **The build stage below is owed before anything
+else.**
+
+**Nothing is pushed, tagged, submitted, published or written to App
+Store Connect.** The commits are on this PC's `polish`, ahead of
+`origin/polish` (`2395827`), each with `[skip ci]`.
+
+**The owner's words (2026-12-21).** "FoldForm's Fold, Level and Camera:
+Label them as beta." "FoldForm's Measure screenshots: Fine as they are."
+"FoldForm's parked outline branch: Keep it for after 0.4.0." The rest of
+the round answers a review of `polish` made that morning and checked a
+second time (findings B1 to B7), and the release build's stop.
+
+**What changed, commit by commit.**
+1. `796725f` **The release build's stop.** `src/measure/CMakeLists.txt`
+   turns `-Warray-bounds` off for `ScanStereo.cpp` alone, on GNU
+   compilers: the lines the morning's report proposed. Read again first:
+   a view gets one pair per neighbour and `selectNeighbours` keeps at most
+   four, so `costs[4]` cannot be passed; the compiler cannot see that
+   across the two functions. Everywhere else the warning stays an error.
+2. `abe07f3` **The Level with the phone's rotation locked (B1).** Standing
+   on a long edge it read 90.0 on a level shelf: the angle was taken from
+   the window's bottom edge, and the window had not turned.
+   `measure::tiltFrom` now folds the standing angle to the nearest quarter
+   turn (`Tilt::edgeDeg`, -45 to 45) and keeps which of the window's edges
+   is down (`edgeQuarter`); `measure::standingEdge` makes that the
+   device's edge, and the standing calibration is kept by it
+   (`src/ui/MeasureLevelCalibration.cpp`). Offsets already kept stay
+   valid, and a window that turns with the phone reads as before. Two
+   unit tests (`Level.StandingOnAnyEdgeWithoutTheWindowTurning`,
+   `Level.TheStandingEdgeIsTheDevicesWhicheverWayTheWindowIsTurned`);
+   `measurelevelcal` stands the phone on a long edge with the window not
+   turned, calibrates there and reads 0.0 on a level shelf.
+3. `c96d70c` **Make sketch, Make box and Place in design, from Measure
+   opened over Home (B2),** land in the design
+   (`MeasureScreen.closeToDesign()`, six call sites). Before, Measure
+   closed back onto Home with the new shape out of sight behind it. It
+   opens no way round the one free project: Home's own Back shows the same
+   design, and saving still passes the purchase gate. `measure` checks it
+   with the Ruler's Circle.
+4. `adebafa` **Import STL on the iPhone Duo (B3).** Its file picker shows
+   no files, and File, Import STL showed the card for sharing a project
+   from the Files app, which cannot bring an STL in. The card now says so
+   ("No STL Import on This iPhone Yet": another device, or a STEP file),
+   with OK and no Open Files button. `homefolder` checks it.
+5. `bfdd584`, `cb4c5ef` **Check with a card on a small phone held upright
+   (B4).** On an iPhone SE and the Duo's outer display the card's outline
+   is longer than the screen has room for, and its handle was below the
+   screen. The card now says "Turn the phone sideways, with its rotation
+   lock off: held upright, this screen is too short for the card's
+   outline." (`CardCalibration.turnSideways`, from the window and the
+   scale; an ordinary iPhone is not told). `measure` checks 375 x 667 both
+   ways round. **The iPad mini 5 (B6):** no code; the documents say to do
+   the card check first there.
+6. `4912e1c` **Placed photos (B5).** Every photo placed in a design left a
+   copy in the app's data folder (`measure/reference_*.png`) that nothing
+   removed. Nothing can read such a copy again (the picture's bytes go
+   into the document at once; undo and redo, the recovery copy, the
+   project file and reopening all take them from there), so no copy is
+   made any more, and a start removes the ones earlier builds left.
+   `measure` and `measurephotoviews` check both. docs/PRIVACY.md (dated
+   2026-12-21) and the user guide say what is kept and where.
+7. `22fc85e` **Beta.** Fold, Level and Camera carry a small "Beta" under
+   their names in the row of tools (`MeasureSegmented.qml`, for entries
+   with `beta: true` in `MeasureScreen.instruments`); a screen reader is
+   given "Level, beta" (`Accessible.name`). One line says what it means,
+   "Beta: less tested on real devices. Check anything important another
+   way.": under the readout's caption (`measureBetaNote`), and in the
+   Camera itself while a narrow window has no readout (`cameraBetaNote`).
+   The help card, docs/MEASURE.md, the user guide, the README, the
+   changelog and six store texts say beta. Ruler and Photo are unmarked;
+   every `objectName` is as it was. `measure` checks the row, the mark,
+   the spoken name and the line for every tool at every size.
+8. `0fd106a` **The order after the tag (B7).** As it was written, `main`
+   moved to the tagged commit, and that push would have uploaded a second
+   TestFlight build of 0.4.0. Now: the tag alone; when its two runs have
+   passed, one `[skip ci]` commit raises the version, `polish` is pushed,
+   and only then `main` (BUILDING.md, "Before tagging a release", steps 4
+   and 6; docs/LICENSING.md; docs/LAUNCH_CHECKLIST.md, with a new look
+   before Submit: `main` is at `polish`, and the linked privacy page shows
+   the Measure section).
+9. `fc136c1` **`AGENTS.md` and `CLAUDE.md` removed again** (the owner took
+   such files out of his app repositories on 2026-11-19). What a
+   maintainer needs from them is BUILDING.md's new "What a push starts on
+   GitHub".
+10. `b7a9fcc` three older paths in the documents, written relative to the
+    repository; then this page and docs/MANUAL_TESTS.md (the Level on
+    every edge, the Beta marks, the card check on a small phone).
+
+No existing check or test was removed, skipped or loosened: the round
+adds checks to four scenarios (`measure`, `measurelevelcal`, `homefolder`,
+`measurephotoviews`) and two unit tests. The review's extra finding (Keep
+as reference across a turn of the window) stays as it is, written down.
+Known limits of this round: TD-184 (the Level's fold: a slope over 45
+degrees reads from the next edge round, the drawn edge with rotation
+locked, Keep as reference), TD-185 (no STL on the Duo), TD-186 (the card
+check on small phones; the iPad mini 5), TD-187 (the Beta labels and how
+they come off), TD-188 (two tight layouts on the Duo's outer display).
+
+**The build stage: owed, in this order, when the PC is free.** From Git
+Bash in the repository root, both MSYS2 bin folders first on `PATH`
+(BUILDING.md, "Release"). Nothing of it has been done.
+1. `python scripts/dev/check_lambda_captures.py`: only `Duo.cpp:534`.
+2. **The release build, warnings as errors, no extra flag** (the first
+   proof of `796725f`: the morning's build stopped at
+   `ScanStereo.cpp:735`), **and the headless tests** (1006 of 1006 that
+   morning; the two new Level tests come on top):
+
+   ```bash
+   cmake --preset msys2-ucrt64-release -DOPENSHAPE_WARNINGS_AS_ERRORS=ON -DOPENSHAPE_BUILD_TOOLS=ON
+   cmake --build build/msys2-ucrt64-release -j 10
+   ctest --test-dir build/msys2-ucrt64-release -LE gui -j 8
+   ```
+
+3. **The other preset, as CI compiles it** (`-O2`): a stop there would
+   otherwise show only on GitHub.
+
+   ```bash
+   cmake --preset msys2-ucrt64 -DOPENSHAPE_WARNINGS_AS_ERRORS=ON -DOPENSHAPE_BUILD_TOOLS=ON
+   cmake --build build/msys2-ucrt64 -j 10
+   ```
+
+4. **The real-UI run**, whole: about 26 minutes; it takes the pointer, so
+   when nobody is at the PC (6103 of 6103 checks in 63 scenarios on
+   2026-12-19; more now). The four scenarios this round changed can go
+   first, by name:
+
+   ```bash
+   ./build/msys2-ucrt64/bin/OpenShape.exe --acceptance build/acc-040b-first --scenario measure,measurelevelcal,homefolder,measurephotoviews
+   ./build/msys2-ucrt64/bin/OpenShape.exe --acceptance build/acc-040b
+   ```
+
+5. **Its pictures, looked at** (the marks and the line were laid out by
+   arithmetic and have never been drawn):
+   - `measure_<tool>_<size>.png` at all six sizes: "Beta" under Fold,
+     Level and Camera, inside its tab, no name cut, Ruler and Photo
+     unmarked; the Beta line under the readout's caption for those three.
+   - `measure_camera_phone_start.png`,
+     `measure_camera_duo_outer_start.png` (new): the Camera's own line
+     under Start, before a result.
+   - `measure_camera_duo_outer.png`, `measure_level_duo_outer.png`,
+     `measurelevelcal_calibrated_duo_outer.png`: the two tight layouts of
+     TD-188.
+   - `measure_card_se_upright.png`, `measure_card_se_sideways.png` (new):
+     the hint; sideways, the outline with its handle.
+   - `measure_home_made_sketch.png` (new): the sketch with its circle, no
+     Home. `homefolder_stl_duo.png` (new): the card's words, one button.
+6. **The Windows package**: `bash scripts/package-windows.sh
+   build/msys2-ucrt64-release build/relcheck/OpenShape`, ending in
+   `License gate: PASS`.
+7. **The installer, as a test build**: `env
+   OPENSHAPE_TEST_DESKTOP_DIR=build/relcheck/desktop bash
+   scripts/windows/make-installer.sh build/relcheck/OpenShape
+   build/relcheck`. It must print `TEST BUILD: desktop shortcut goes to
+   ...`.
+8. **The installer test** (two minutes; it starts the app twice): the
+   PowerShell line in the morning's report below, on the setup just made.
+   Never on 0.3.0's setup, which lies in the same folder.
+9. **The push, for GitHub's compile.** One commit of the results (this
+   page) whose message has neither `[skip ci]` nor `[testflight]`, then
+   `git push origin polish`. Every commit of this round carries `[skip
+   ci]`, and GitHub reads the newest commit of a push: without a new one
+   on top, nothing would start. The push starts CI (Windows and macOS,
+   compile only) and iPad (the iOS archive and `License gate: PASS`; it
+   takes a build number and uploads nothing). `python
+   scripts/dev/ci_status.py watch HEAD` waits for them. Optional: `gh
+   workflow run release.yml --ref polish` builds the Windows release with
+   GitHub's compiler and publishes nothing. (Should the push start
+   nothing all the same, that command and `gh workflow run ipad.yml --ref
+   polish` compile the same code by hand; on `polish` neither uploads nor
+   publishes.)
+
+**On the owner's words "tag FoldForm 0.4.0": the commands, in order.** Not
+before the build stage is green and its push has compiled on GitHub. From
+Git Bash in the repository root. (This replaces steps 2 to 4 of "The order
+from here" in the morning's report, and steps 3 and 4 of the 2026-12-19
+list.)
+
+1. Where things are; nothing changes yet.
+
+   ```bash
+   git switch polish && git fetch origin
+   git status -sb                          # exactly "## polish...origin/polish": nothing ahead, behind or changed
+   git rev-parse HEAD origin/polish        # the same commit twice
+   gh run list --branch polish --limit 4   # the newest CI and iPad runs: completed, success
+   grep -n "VERSION 0.4.0" CMakeLists.txt  # one line
+   git tag -l v0.4.0                       # prints nothing
+   git ls-remote --tags origin v0.4.0      # prints nothing
+   ```
+
+   Only documents may have been committed after the commit those two runs
+   compiled (`git diff --stat <that commit> HEAD` lists `.md` files and
+   `docs/` alone). Without a login for `gh`: `python
+   scripts/dev/ci_status.py status <that commit>`.
+
+2. The changelog's date. This commit gets the tag, so its message must
+   have neither `[skip ci]` (GitHub starts no run for a tag whose commit
+   says so) nor `[testflight]`.
+
+   ```bash
+   day=$(date +%F)
+   sed -i -E "s/^## 0\.4\.0 \([0-9-]+\)$/## 0.4.0 ($day)/" CHANGELOG.md
+   git diff --stat                         # CHANGELOG.md alone, one line changed
+   git commit -am "CHANGELOG: 0.4.0 dated $day, for its tag"
+   git log -1 --format=%B | grep -c -i -E "\[(skip ci|ci skip|no ci|skip actions|actions skip|testflight)\]"   # must print 0
+   git push origin polish                  # documents only: starts no run
+   ```
+
+3. The tag, alone. Never `git push --tags`.
+
+   ```bash
+   git tag -a v0.4.0 -m "FoldForm 0.4.0: Measure"
+   git push origin v0.4.0
+   gh run list --limit 4                   # two new runs on v0.4.0: iPad and Release; no CI
+   python scripts/dev/ci_status.py watch v0.4.0   # returns when the first of the two is done; once more for the other
+   ```
+
+   iPad makes the one TestFlight build of 0.4.0 (about 40 minutes; its
+   notice names the build number). Release makes the Windows files and
+   publishes the GitHub pre-release with
+   `OpenShape-0.4.0-ios-sources.tar` (well over an hour: a tag cannot read
+   `polish`'s caches).
+
+4. When both have passed:
+
+   ```bash
+   python scripts/dev/ci_status.py status v0.4.0             # both passed; iPad: License gate PASS and the build number
+   gh release view v0.4.0 --json isDraft,isPrerelease,assets # not a draft, a pre-release, OpenShape-0.4.0-ios-sources.tar among the assets
+   ```
+
+5. Only then the version, and after it `main`:
+
+   ```bash
+   sed -i 's/^    VERSION 0\.4\.0$/    VERSION 0.4.1/' CMakeLists.txt
+   sed -i '0,/^## 0\.4\.0 (/s//## 0.4.1 (unreleased)\n\nNothing yet.\n\n&/' CHANGELOG.md
+   git diff --stat                         # CMakeLists.txt one line; CHANGELOG.md four lines added
+   git commit -am "Version 0.4.1 after the v0.4.0 tag (BUILDING.md, Before tagging a release, step 6) [skip ci]"
+   git push origin polish                  # [skip ci] on the newest commit: no run
+   gh run list --limit 3                   # nothing new
+   git push origin polish:main             # a fast-forward with the same newest commit: no run, no upload
+   gh run list --limit 3                   # nothing new
+   git fetch origin && git rev-parse origin/main origin/polish   # the same commit twice
+   ```
+
+   Then open
+   https://github.com/SamuelAirs/openshape/blob/main/docs/PRIVACY.md: the
+   heading "Measure: the camera, photos and sensors" is there. About's
+   link and the listing's Privacy Policy URL open that page.
+
+Never: `main` pushed before the version is raised (it would upload a
+second 0.4.0 build to TestFlight); `[skip ci]` or `[testflight]` in the
+tagged commit's message; `git push --tags`; `gh workflow run release.yml
+--ref v0.4.0` (a run on a tag publishes); the iPad workflow started by
+hand on `main` or on a tag (it uploads). If one of the tag's two runs
+fails, read it first (`python scripts/dev/ci_status.py report <run id>`;
+BUILDING.md, "Before tagging a release", step 5, for Release); a moved or
+a second tag is the owner's call.
+
+**0.4.0: the owner's check of the tag's build (ten minutes; an iPhone,
+the last three lines on the Duo).** It replaces the list in the 2026-12-19
+report: every line is as the code now is.
+1. Measure (the ruler button in the top bar): the tabs are Ruler, Level,
+   Photo and Camera, with a small "Beta" under Level and Camera. No Scan.
+2. Ruler: Check with a card (a playing card), Done; then the jaws on a
+   ruler or a part you know: right to about half a millimeter. Keep.
+3. Level: it shows the line "Beta: less tested on real devices. Check
+   anything important another way." Flat on a table: the bubble near the
+   middle. Standing on its bottom edge: near 0, and HELD when still.
+4. Level, with the phone's rotation lock on: stand it on a long edge. Near
+   0 again, and HELD (the side buttons can lift one end a little; before
+   this build it read 90).
+5. Photo: a playing card beside a flat part, Take photo (iOS asks for the
+   camera once), Straighten, Distance on a size you know: right to about a
+   millimeter. Then Place in design: Measure closes, and the photo lies in
+   the design.
+6. Photo, a thick part on a sheet of paper: Height, its foot, its top; the
+   Part height fills in.
+7. Camera: the same Beta line, under Start. Start, then two points on the
+   table against a tape measure.
+8. File, Home; on Home, Measure: Ruler, Circle, Make sketch. You land in a
+   sketch with the circle, not back on Home.
+9. In a design: tap a face, the ruler button in the value box, measure,
+   Use: the value is typed.
+10. An old thing: New project, Box, push a face, File, Export STL: the
+    share sheet. File, Import STL: the file picker opens (Cancel is
+    enough).
+11. On the Duo: the tabs are Ruler, Fold, Level, Photo and Camera, with
+    "Beta" under Fold, Level and Camera. Fold reads the hinge's angle; the
+    Ruler runs across the opened display.
+12. On the Duo, folded and held upright: Ruler, Check with a card says to
+    turn the phone sideways, with its rotation lock off. Sideways, lay the
+    card on the outline and stretch it by the handle at its far end (say
+    if the handle is hard to reach: that position was worked out, not
+    tried).
+13. On the Duo: File, Import STL shows the card "No STL Import on This
+    iPhone Yet", with OK alone.
+
+About's privacy link shows the Measure section only once `main` has moved
+(the last of the tag's commands); until then it is 0.3.3's page.
+
+**The store texts.** Six marked blocks of docs/APP_STORE.md changed for
+the beta labels and the STL limit, each inside Apple's limit:
+promotional-text (167 of 170), description (3988 of 4000), whats-new
+(1609), beta-description (635), what-to-test (2112), review-notes (3574
+bytes). Each is marked "changed 2026-12-21 for 0.4.0 (beta labels):
+re-apply this block". The App Store tool's listing file was not touched
+and still holds 2026-12-19's texts: the six go into it before
+`new-version` (then `asc.py check --app foldform`).
+
+**The store pictures: unchanged** (the owner's "Fine as they are"). All
+eighteen and the purchase review picture were made on 2026-12-19 by
+`scripts/dev/appstore_screenshots.sh` from the real window at the
+devices' sizes (commit `d5b666c`; drawn photos, TD-95). Six of the
+eighteen show the row of tools (the scenes measure-photo, measure-height
+and measure-ruler, on each size), with Ruler or Photo chosen and Level and
+Camera without the mark; none shows the Level, the Camera or the Fold
+itself. A re-run of the script would draw the marks: not done.
+
+**Waits for a device (nothing of this round was on one).** The marks and
+the line on real screens, and VoiceOver saying "Level, beta"; the Level on
+the four edges with the lock on; the card check's hint on an iPhone SE and
+the Duo folded, and the check done sideways there; the STL card on the
+Duo; a placed photo after the app was ended and started again.
+
+**For Sam (none of it holds up the build stage).**
+- **The mark's look.** "Beta" is small and grey under the name, and a
+  marked name sits a few points higher than Ruler and Photo beside it.
+  Nobody has seen it yet: the build stage's pictures show it first.
+- **The listing's words.** The promotional text now says "a level
+  (beta)", and the description names the three in one line that begins
+  "In beta:".
+- **The privacy policy** changed (docs/PRIVACY.md, dated 2026-12-21): a
+  photo placed in a design is kept in its project and nowhere else. It is
+  his policy, and his to read.
+- **A start removes the hidden copies** that earlier builds left of
+  placed photos. Nothing reads them, and they do not come back.
+- **The Level on steep slopes.** Over 45 degrees it now reads from the
+  nearer edge (a 60 degree ramp reads 30): the price of reading level on
+  any edge with the lock on (TD-184).
+- **The STL card on the Duo** advises "an iPad or another iPhone". No try
+  of Import STL on any iPhone or iPad is recorded (TD-185).
+- **`AGENTS.md` in the history.** The two files are gone from the branch,
+  but commit `2395827`, already on GitHub, still holds them, with one
+  line about the owner's PC. Taking that out means rewriting a pushed
+  branch: his call.
+- `.github/workflows/ci.yml`, line 2, still names `CLAUDE.md` in a
+  comment. Left as it is: a push that changes a workflow file can need
+  more rights than the lead's login has.
 
 ### Session report (2026-12-21): the Windows release check without windows; one compile stop
 
@@ -231,7 +596,8 @@ OpenCASCADE, GCC 16.2.0, `-j 10`, 12:59 to 13:14; logs in
   give that one to the test. 42 checks passed in earlier releases.
 
 **The fix, not applied** (a build file: the next lead's change, on Sam's
-word). In `src/measure/CMakeLists.txt`, after
+word; applied that afternoon as commit `796725f`, not yet built: the
+report above). In `src/measure/CMakeLists.txt`, after
 `openshape_set_warnings(openshape_measure)`:
 
 ```cmake
@@ -256,7 +622,9 @@ listing` and `plan screenshots` still stop at "no editable iOS version";
 update from 2027-01-15).
 
 **The order from here** (replaces steps 2 and 3 of the 2026-12-19 list
-below; steps 4 to 6 there stand). Each on Sam's word.
+below; steps 4 to 6 there stand). Each on Sam's word. (That afternoon:
+step 1 became "The build stage" in the report above, and steps 2 to 4 its
+"commands, in order". Where the two differ, the report above is right.)
 1. The fix above; the release build again with no extra flag; `ctest -LE
    gui`; package; installer; `test-installer.ps1`. Commit without `[skip
    ci]` and push `polish`: CI and iPad compile (the iPad run takes a
@@ -385,6 +753,8 @@ Measure box, and every 0.4.0 build is "Not tried on a device" there; his
   checked on build 72 before the tag (same code); if one fails, hiding it
   is a switch like Scan's and costs no extra build then. The description
   gives the three one line, which can go without a new build.
+  (2026-12-21, Sam: "Label them as beta". They ship marked Beta: the
+  report at the top.)
 - **The debt weighed, none fixed** (none is small and safe): TD-176 (a
   playing card's size is known to about 0.5 mm), TD-177 (a set of photo
   views lasts for the session), TD-183 (Height needs the photo's lens data
@@ -402,10 +772,13 @@ Measure box, and every 0.4.0 build is "Not tried on a device" there; his
 short). It would add to Photo's Find outline: a part lying on a sheet
 whose size is typed in (not only a card, A4 or Letter), ruled lines on the
 paper ignored, and a hover fix. Sam decides: keep it (merge after 0.4.0,
-with the suites run) or delete the branch.
+with the suites run) or delete the branch. (2026-12-21, Sam: "Keep it for
+after 0.4.0.")
 
 **0.4.0: the owner's check of the tag's build (ten minutes; iPhone, the
-last line on the Duo).**
+last line on the Duo).** (Replaced on 2026-12-21 by the list in the
+report at the top, which has the Beta marks, the Level with rotation
+locked, Make sketch from Home and Import STL. Below as it was.)
 1. Measure (the ruler button in the top bar): the tabs are Ruler, Level,
    Photo and Camera. No Scan.
 2. Ruler: Check with a card (a playing card), then the jaws on a ruler or
@@ -425,8 +798,10 @@ last line on the Duo).**
 9. On the Duo: Fold reads the hinge's angle; the Ruler runs across the
    opened display.
 
-**Next, each on Sam's word. One more iOS build: the tag's.** (Steps 2 and
-3 are replaced by "The order from here" in the 2026-12-21 report above.)
+**Next, each on Sam's word. One more iOS build: the tag's.** (Steps 2 to
+4 are replaced by "The build stage" and "the commands, in order" in the
+newest report, of 2026-12-21's afternoon, and step 5's list by the one
+there.)
 1. (Optional, no build) Level, Camera and Fold on build 72.
 2. **The Windows release check, owed** (BUILDING.md, "Before tagging a
    release", step 4; about half an hour; it opens windows, so when Sam is
@@ -463,7 +838,10 @@ drawn photos in the three Measure screenshots are fine, or he takes real
 ones. A Measure capture for the iPhone Duo set (`docs/appstore/duo/` is
 0.3.1's six), which only his Duo can make. Whether the old local branches
 (`measure*`, `release-0.3.*`, `backup/main-0.4.0-bump`, ten
-`worktree-agent-*`) can go: this session deleted none.
+`worktree-agent-*`) can go: this session deleted none. (2026-12-21, Sam:
+the parked branch is kept for after 0.4.0, and the Measure screenshots
+are "Fine as they are". The Duo capture and the old local branches are
+still open.)
 
 ### Session report (2026-11-14): FoldForm 0.3.3 in place of 0.3.2
 
