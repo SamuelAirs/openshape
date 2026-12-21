@@ -530,6 +530,48 @@ python scripts/windows/pe-signature.py info <signed.exe>                        
 bash scripts/ci/install-notes.sh 0.2.0 0.2.0 v0.2.0 signed                       # release notes, signed variant
 ```
 
+### What a push starts on GitHub
+
+GitHub only compiles and packages (`.github/workflows/`): no workflow runs
+the test suite, which is run here before a push (step 3, and step 4 of
+"Before tagging a release").
+
+- A branch push that changes only `**.md`, `docs/**`, `LICENSE` or
+  `scripts/dev/**` starts nothing.
+- Any other branch push starts `ci.yml` (Windows and macOS compile) and
+  `ipad.yml` (the iOS archive, unsigned).
+- `ipad.yml` also signs its build and uploads it to TestFlight on a push
+  to `main`, on a tag `v*`, and when the newest commit's message contains
+  `[testflight]`. Run by hand (Actions → iPad → Run workflow) it uploads
+  when given `main` or a tag.
+- A tag `v<version>` starts `ipad.yml` (the App Store build) and
+  `release.yml`, which publishes a GitHub release with the Windows
+  installer at once: public, a pre-release for 0.x. The filters by path
+  do not apply to a tag. `release.yml` refuses a tag that differs from
+  the version in `CMakeLists.txt`, or whose `CHANGELOG.md` section is
+  missing or still says "(unreleased)".
+- `release.yml` without publishing (its files as an artifact): a push to
+  `main` that changes the packaging files (its `paths`), and a run by
+  hand on a branch (`gh workflow run release.yml --ref <branch>`). Run by
+  hand on a tag it publishes. A push to `main` that changes
+  `attach-sources.yml` starts that workflow.
+- `[skip ci]` in the newest commit's message stops every run of that
+  push, a tag's too. Only the newest commit of a push is read: code
+  commits pushed under a newest commit that carries it are not compiled,
+  and commits that carry it are compiled when the newest one does not.
+- Results without a login: `python scripts/dev/ci_status.py status`,
+  `watch` or `report <run id>` (step 7).
+
+Two traps, each of which has cost a release check or a build:
+- The release preset compiles at `-O3` and can stop where CI's preset
+  (`-O2`) passes: `src/measure/ScanStereo.cpp` did on 2026-12-21
+  (`-Warray-bounds`, since switched off for that one file on GCC). Build
+  the release preset here before a tag.
+- A push of `main` uploads a TestFlight build of whatever version it
+  carries. For one build per version, push the tag alone and move `main`
+  only after the version is raised ("Before tagging a release", steps 4
+  and 6).
+
 ### 7. Developer tools
 
 - **Benchmark** — times a push/pull drag preview, tessellation, recompute,

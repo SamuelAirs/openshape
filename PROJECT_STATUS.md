@@ -3,8 +3,10 @@
 _Last updated: 2026-12-21 (FoldForm 0.3.3 is on the App Store; this
 branch, `polish`, is 0.4.0 with Measure and without Scan, not tagged. The
 Windows release build stops on one compiler warning, found 2026-12-21: fix
-it before the tag). New here? Read `AGENTS.md`, then the two newest session
-reports under "Handoff"; "Blockers" below is the launch's history._
+it before the tag). New here? Read the two newest session reports under
+"Handoff", then BUILDING.md ("Windows" steps 3, 5 and 6, "What a push
+starts on GitHub", "Before tagging a release") and the first page of
+docs/LAUNCH_CHECKLIST.md; "Blockers" below is the launch's history._
 
 ## Blockers: waiting on the owner
 
@@ -275,7 +277,11 @@ below; steps 4 to 6 there stand). Each on Sam's word.
    isDraft,assets` lists `OpenShape-0.4.0-ios-sources.tar`.
 
 **Also this day:** `AGENTS.md` (with `CLAUDE.md` pointing to it) at the
-root: what to read, the commands, what starts a CI build.
+root: what to read, the commands, what starts a CI build. (Both were
+removed again the same day: the owner took such files out of his app
+repositories on 2026-11-19. What a maintainer needs from them is in
+BUILDING.md, "What a push starts on GitHub", and in the note at the top of
+this page.)
 
 ### Session report (2026-12-19): 0.4.0 ready to tag, with Measure and without Scan
 
