@@ -447,7 +447,7 @@ Item {
             const cx = origin ? (s.width / 2 - origin.x) * mm : 0
             const cy = origin ? (origin.y - s.height / 2) * mm : 0
             if (file !== "" && screen.app.addReferenceImage(file, mm, viewPlane, cx, cy))
-                screen.close()
+                screen.closeToDesign()
             else
                 screen.toast("The photo couldn't be placed in the design", true)
             return
@@ -458,7 +458,7 @@ Item {
         else if (key === "circleSketch" && circle && circle.valid)
             made = m.makeCircleSketch(circle.diameter)
         if (made)
-            screen.close()
+            screen.closeToDesign()
         else
             screen.toast("The sketch couldn't be made", true)
     }
@@ -605,7 +605,7 @@ Item {
             screen.app.finishSketch()
         screen.app.setView("iso")
         screen.app.fitAll()
-        screen.close()
+        screen.closeToDesign()
     }
     function resetForTest() {
         placeSheet.visible = false

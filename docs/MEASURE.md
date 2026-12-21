@@ -459,6 +459,14 @@ is:
 - Whether a kept measurement is in the project is read from the project: one of its
   measurements of the same kind and value (`MeasureScreen.projectNameFor`), so it holds across
   sessions and after renames in the Model panel.
+- **A shape made from Home** (2026-12-21): Measure opened from Home lies over Home, and Make
+  sketch, Make box and Place in design work on the design behind it (an empty Untitled one at
+  launch). They now close Measure and Home together (`MeasureScreen.closeToDesign`), so the
+  person lands in the new sketch, on the box or over the placed photo; before, Home stayed in
+  front and the shape was made out of sight. It is the design Home's own Back button shows,
+  so nothing new is opened: keeping it under a name of its own is one more project and passes
+  the purchase gate (`AppController::saveInAppFolder`), as for a sample. The `measure`
+  acceptance scenario makes a circle sketch from Home and checks where it lands.
 
 ### Measurements in the project
 

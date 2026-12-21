@@ -42,7 +42,7 @@ Item {
     function runAction(key) {
         if (key === "addToDesign") {
             if (m.scanAddToDesign())
-                screen.close()
+                screen.closeToDesign()
             else
                 screen.toast("The scan couldn't become a body", true)
         }

@@ -56,6 +56,16 @@ Rectangle {
     function close() {
         active = false
     }
+    // After Make sketch, Make box or Place in design: Measure closes onto
+    // the design it made the shape in, also when it was opened over Home
+    // (Home stayed in front of that design, and the shape was made out of
+    // sight). Home's own Back and Esc show the same design, so this is no
+    // new way in; saving it under a new name still passes the purchase gate
+    // (AppController::saveInAppFolder).
+    function closeToDesign() {
+        app.homeVisible = false
+        close()
+    }
     function show() {
         chipCard.close()
         calibration.close()

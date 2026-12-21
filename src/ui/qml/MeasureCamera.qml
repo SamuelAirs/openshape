@@ -56,7 +56,7 @@ Item {
         else if (key === "box")
             made = m.makeBox(result.width, result.depth, result.height)
         if (made)
-            screen.close()
+            screen.closeToDesign()
         else
             screen.toast(key === "box" ? "The box couldn't be made" : "The sketch couldn't be made", true)
     }

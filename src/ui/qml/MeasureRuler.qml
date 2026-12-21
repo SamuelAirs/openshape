@@ -89,7 +89,7 @@ Item {
     function runAction(key) {
         if (key === "circleSketch") {
             if (m.makeCircleSketch(ringDiameter))
-                screen.close()
+                screen.closeToDesign()
             else
                 screen.toast("The circle sketch couldn't be made", true)
         }

@@ -640,8 +640,39 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
     wait(steps, 1);
     steps.push_back([&r] {
         r.check(shown(r, QStringLiteral("homeScreen")) && !shown(r, QStringLiteral("measureScreen")), say("back on Home"));
-        r.app().setHomeVisible(false);
+        // Measure from Home again, and a shape made there: the person lands
+        // in the design it was made in, not back on Home with the sketch
+        // out of sight behind it.
+        r.check(r.clickItem(QStringLiteral("homeMeasure")), say("Home: click Measure again"));
     });
+    wait(steps, 2);
+    steps.push_back([&r] { r.check(r.clickItem(QStringLiteral("rulerMode_circle")), say("Home: the Ruler's Circle")); });
+    wait(steps, 1);
+    steps.push_back([&r, st] {
+        st->before = prop(r, QStringLiteral("measureRuler"), "ringDiameter").toDouble();
+        r.check(shown(r, QStringLiteral("homeScreen")) && r.clickItem(QStringLiteral("measureAction_circleSketch")), say("Home: Make sketch"));
+    });
+    wait(steps, 4);
+    steps.push_back([&r, st] {
+        r.check(!shown(r, QStringLiteral("measureScreen")) && !shown(r, QStringLiteral("homeScreen")) && !r.app().homeVisible(),
+                say("Home: Make sketch closes Measure and Home, onto the design"));
+        const auto* s = sketchOf(r);
+        double diameter = 0;
+        if (s)
+            for (const auto& [id, c] : s->sketch().circles())
+                diameter = 2 * c.radius;
+        r.check(r.app().sketchMode() && s && s->sketch().circles().size() == 1 && std::abs(diameter - st->before) < 1e-6,
+                say("Home: the new sketch is open, with the ring's circle"), QStringLiteral("%1, ring %2").arg(diameter).arg(st->before));
+        r.screenshot(QStringLiteral("measure_home_made_sketch"));
+        // As it was, for the steps that follow.
+        if (r.app().sketchMode())
+            r.app().finishSketch();
+        r.app().newDocument();
+        r.app().setHomeVisible(false);
+        if (QQuickItem* screen = item(r, QStringLiteral("measureScreen")))
+            QMetaObject::invokeMethod(screen, "resetForTest");
+    });
+    wait(steps, 3);
 
     // ---- the phone, by touch
     steps.push_back([&r] { applySize(r, kPhone); });
