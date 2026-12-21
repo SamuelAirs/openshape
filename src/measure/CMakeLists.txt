@@ -38,3 +38,15 @@ target_link_libraries(openshape_measure PRIVATE Threads::Threads)
 target_link_libraries(openshape_measure PUBLIC openshape_core PRIVATE nlohmann_json::nlohmann_json)
 target_include_directories(openshape_measure PUBLIC ${PROJECT_SOURCE_DIR}/src)
 openshape_set_warnings(openshape_measure)
+# ScanStereo.cpp alone, GCC alone: at -O3 (the release preset) GCC 16 reports
+# -Warray-bounds inside std::sort on planeCost's `float costs[4]`, and
+# warnings are errors there. It is a false alarm: a view gets one pair per
+# neighbour and selectNeighbours() keeps at most four neighbours
+# (std::clamp(o_.neighbours, 1, 4)), which the compiler cannot see across the
+# two functions; a bound written into the loop did not quiet it. Scan is
+# parked (docs/SCAN.md: no screen reaches this code), so the one warning is
+# turned off for this one file rather than the code reshaped. Every other
+# warning stays an error here, and -Warray-bounds stays on everywhere else.
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    set_source_files_properties(ScanStereo.cpp PROPERTIES COMPILE_OPTIONS "-Wno-array-bounds")
+endif()
