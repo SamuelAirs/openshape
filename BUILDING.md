@@ -451,8 +451,14 @@ Before tagging a release:
    build/relcheck/OpenShape`), make its installer (`bash
    scripts/windows/make-installer.sh build/relcheck/OpenShape
    build/relcheck`) and run `scripts\windows\test-installer.ps1` on it.
-   Then push `main`, wait for CI to compile (the iPad workflow's last run on
-   `main` should say `License gate: PASS`), and push the tag `v<version>`.
+   Then push the branch the release is on, wait for CI to compile (the
+   iPad workflow's run of that push should say `License gate: PASS`), and
+   push the tag `v<version>` alone (`git push origin v<version>`; never
+   `git push --tags`). The tagged commit's message must contain neither
+   `[skip ci]` (GitHub starts no run for a tag whose commit says so) nor
+   `[testflight]`. Keep that commit off `main` until step 6: a push of
+   `main` uploads a TestFlight build, and the tag uploads another, so the
+   version would have two.
 5. The tag also builds the iOS app for the App Store (`ipad.yml`, docs/
    LICENSING.md "Releasing an App Store (or public beta) version"): submit
    only the build that run uploads (its notice names the build number)
@@ -462,11 +468,18 @@ Before tagging a release:
    sources → Run workflow for the tag (it makes a pre-release with the
    source files). Builds of `main` go to TestFlight testers (the public
    beta) but not to review.
-6. Right after pushing the tag, raise the version in `CMakeLists.txt` on
-   `main` and add a `## <next version> (unreleased)` section to
-   `CHANGELOG.md`. App Store Connect takes no more builds of a version that
-   is in review or released, so otherwise every TestFlight upload from
-   `main` fails (docs/IPAD.md, "Reading CI results").
+6. When the tag's two runs have passed (until then a fix can still go
+   under the tag's version), raise the version in `CMakeLists.txt` and add
+   a `## <next version> (unreleased)` section to `CHANGELOG.md`, in one
+   commit whose message contains `[skip ci]`. Push the release's branch,
+   and only then move `main` to that commit (`git push origin
+   <branch>:main`, a fast-forward). In this order no push of `main` ever
+   carries the released version. One that did would upload a second
+   TestFlight build of it; and App Store Connect takes no more builds of
+   a version that is in review or released, so every later TestFlight
+   upload from `main` would fail (docs/IPAD.md, "Reading CI results").
+   With `[skip ci]` on the newest commit neither push starts a run: `gh
+   run list --limit 3` shows none after each.
 
 Every Release run also downloads the source code of the LGPL libraries the
 package ships (`scripts/ci/mirror-sources.sh`: the MSYS2 source archives

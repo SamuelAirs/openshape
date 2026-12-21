@@ -437,11 +437,16 @@ last line on the Duo).**
    GitHub release, a pre-release for 0.x, with
    `OpenShape-0.4.0-ios-sources.tar`). Watch with `python
    scripts/dev/ci_status.py watch v0.4.0`.
-4. **After the tag:** `main` fast-forwards to `polish`, then one commit
-   raises the version (CMakeLists.txt) and adds `## 0.4.1 (unreleased)` to
-   the changelog, with `[skip ci]` in its message so that the push builds
-   nothing (BUILDING.md, "Before tagging a release", step 6). Never put
-   `[skip ci]` on the tagged commit.
+4. **After the tag, once its two runs have passed** (corrected
+   2026-12-21: as first written, `main` moved to the tagged commit first,
+   and that push would have uploaded a second 0.4.0 build to TestFlight):
+   one commit on `polish` raises the version (CMakeLists.txt) and adds
+   `## 0.4.1 (unreleased)` to the changelog, with `[skip ci]` in its
+   message; `polish` is pushed, and only then `main` is moved to it (`git
+   push origin polish:main`). So neither push builds anything, and `main`
+   never carries 0.4.0 (BUILDING.md, "Before tagging a release", step 6;
+   the commands are in the newest report above). Never put `[skip ci]` on
+   the tagged commit.
 5. Sam's ten minutes on the tag's build (above).
 6. The App Store chat, on Sam's word: `new-version`, `apply listing`,
    `apply screenshots`, then "submit FoldForm 0.4.0 with build N", once

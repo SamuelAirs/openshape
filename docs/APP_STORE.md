@@ -955,9 +955,9 @@ below are the launch's (0.3.0, build 54). For 0.4.0:
   nine screenshots per size; `asc.py plan listing` and `plan screenshots`
   ran as dry runs on 2026-12-19), on the owner's word only. That file
   holds the texts of 2026-12-19: the six blocks changed on 2026-12-21 (the
-  beta labels; section 3's first paragraph lists them) go into it first,
-  and `asc.py check --app foldform` then finds the listing and this page
-  the same again.
+  beta labels; section 3, "Changed on 2026-12-21", lists them) go into it
+  first, and `asc.py check --app foldform` then finds the listing and this
+  page the same again.
 - **App Review notes**: section 5's, which now say what the camera is for
   and give a one-minute Measure test.
 - **App Privacy** is unchanged ("Data Not Collected"); release stays manual.

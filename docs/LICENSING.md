@@ -405,11 +405,14 @@ copyright © 2026 The FreeType Project").
    submit **only** that tag's build for App Store review. Keep the release
    and its files published for at least three years after that version was
    last offered.
-5. Right after tagging, raise `project(VERSION)` in `CMakeLists.txt` on
-   `main` to the next version and add its `(unreleased)` section to
-   `CHANGELOG.md`: once a version is in review or released, App Store
-   Connect refuses further builds of it, so every TestFlight upload from
-   `main` would fail (`ipad.yml` then says so in an error annotation).
+5. After the tag's runs have passed, raise `project(VERSION)` in
+   `CMakeLists.txt` to the next version and add its `(unreleased)` section
+   to `CHANGELOG.md`, before `main` is pushed again (BUILDING.md, "Before
+   tagging a release", step 6, has the order): a push of `main` that still
+   carries the tagged version uploads a second TestFlight build of it,
+   and once a version is in review or released, App Store Connect refuses
+   further builds of it, so every TestFlight upload from `main` would fail
+   (`ipad.yml` then says so in an error annotation).
 
 **Public beta builds of `main`** (TestFlight, internal and external
 testers; docs/IPAD.md 1b) are distributed too. Their Licenses notice

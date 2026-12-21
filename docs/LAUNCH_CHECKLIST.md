@@ -10,42 +10,62 @@ Connect** (appstoreconnect.apple.com) unless it says otherwise. Apple then
 reviews the app, usually within 24 to 48 hours, and you press Release (or
 let it release itself).
 
-**Where you are (2026-12-19):** 0.3.3 is on the App Store. **0.4.0**
+**Where you are (2026-12-21):** 0.3.3 is on the App Store. **0.4.0**
 (Measure: Ruler, Level, Photo, Camera, and Fold on the Duo; Scan is parked
-and not offered) is ready on the branch `polish` and **not tagged**. What
+and not offered) is on the branch `polish` and **not tagged**. Level,
+Camera and Fold are marked **Beta**, in the app and in the listing's texts
+(your word of 2026-12-21; no check of them on a device is recorded). What
 is left, in order:
 
-1. **Before the tag, on build 72** (0.4.0, already on TestFlight; the
-   tag's build is the same Measure code without the Scan tab): Level,
-   Camera and, on the Duo, Fold have no recorded check on a device. Two
-   minutes: open each, read one value. If one fails, say so before the
-   tag: taking a tool out is one line (as Scan's was) and costs no extra
-   build then.
-2. **Your word to tag.** Before it, two things on this PC (2026-12-21,
-   PROJECT_STATUS.md): a small build fix, because the Windows release
-   build stops on a compiler warning in the parked Scan code, and the
-   installer test (two minutes; it opens the app's window twice, so when
-   you are away from the PC). Then the lead tags `v0.4.0` on `polish` (the
-   changelog's 0.4.0 date is 2026-12-19: it changes to the tag's day if
-   that is another day). The tag makes one iOS build and uploads it to
-   TestFlight, and publishes the Windows release on GitHub at once (a
-   pre-release, public); the build number is in the
-   iPad run's record (`python scripts/dev/ci_status.py status v0.4.0`).
+1. **The last round, built and run on this PC** (the lead, when the PC is
+   free; PROJECT_STATUS.md's newest report has the list). The round of
+   2026-12-21 wrote the Beta marks, the fix for the Windows release build,
+   the Level reading level on any edge with rotation locked, and four
+   smaller fixes from a review of the code. None of it has been compiled
+   or run yet.
+2. **Your word to tag** ("tag FoldForm 0.4.0"). The lead dates the
+   changelog, tags `v0.4.0` on `polish` and pushes the tag alone. The tag
+   makes one iOS build and uploads it to TestFlight, and publishes the
+   Windows release on GitHub at once (a pre-release, public); the build
+   number is in the iPad run's record (`python scripts/dev/ci_status.py
+   status v0.4.0`). When both runs have passed, the lead raises the
+   version to 0.4.1 and only then moves `main` to `polish`, so that no
+   second 0.4.0 build is uploaded (PROJECT_STATUS.md has the commands, in
+   order).
 3. **Ten minutes on that build**: the list in PROJECT_STATUS.md, "0.4.0:
-   the owner's check of the tag's build" (the same steps are *What to
-   Test* in APP_STORE.md).
+   the owner's check of the tag's build" (*What to Test* in APP_STORE.md
+   asks testers for much the same).
 4. **The listing**, by the App Store chat with its tool, on your word: a
    new version 0.4.0, the description, promotional text, keywords and
    What's New of APP_STORE.md, and the nine screenshots per size
-   (`docs/appstore/captioned/`). All of it is in the tool's
-   `apps/foldform.toml` already and was dry-run on 2026-12-19; nothing is
+   (`docs/appstore/captioned/`; they stay as they are, your word of
+   2026-12-21, and show the row of tools without the Beta marks). The
+   tool's `apps/foldform.toml` was dry-run on 2026-12-19 and holds that
+   day's texts: the six blocks changed on 2026-12-21 for the beta labels
+   go into it first (APP_STORE.md, section 3, lists them). Nothing is
    written to App Store Connect until you say so. App Privacy stays "Data
    Not Collected" (the camera is used on the device only).
-5. **"Submit FoldForm 0.4.0 with build N"** to the App Store chat; then
+5. **One look before Submit: `main` is at `polish`, and the privacy page
+   shows Measure.** About's link and the listing's Privacy Policy URL open
+   `docs/PRIVACY.md` on the branch `main`. Until step 2 has moved `main`,
+   that is 0.3.3's page, which says FoldForm does not use the camera. Open
+   https://github.com/SamuelAirs/openshape/blob/main/docs/PRIVACY.md: it
+   must have the heading "Measure: the camera, photos and sensors". (The
+   lead's check: after `git fetch origin`, `git rev-parse origin/main
+   origin/polish` prints the same commit twice.)
+6. **"Submit FoldForm 0.4.0 with build N"** to the App Store chat; then
    Release when Apple approves (manual release).
 
-Still yours alone: an iPhone Duo screenshot of Measure, if you want one in
-the Duo set (`docs/appstore/duo/` is 0.3.1's six and shows no Measure).
+Still yours alone: two minutes with Level, Camera and Fold on a device,
+whenever you like (once one is checked, its Beta mark comes off in one
+line: docs/MEASURE.md, "Beta"); an iPhone Duo screenshot of Measure, if
+you want one in the Duo set (`docs/appstore/duo/` is 0.3.1's six and shows
+no Measure).
+
+**Where you were (2026-12-19):** 0.4.0 was ready on `polish`, with Measure
+and without Scan; the Windows release check was owed, and Level, Camera
+and Fold were to ship unmarked (PROJECT_STATUS.md, the reports of
+2026-12-19 and 2026-12-21).
 
 **Where you were (2026-11-13):** 0.3.1 is on the App Store (released
 2026-11-06). **0.3.2** (selecting several faces, the view turning all the
