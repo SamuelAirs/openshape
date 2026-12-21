@@ -840,7 +840,11 @@ large at the side with **Keep**.
   tap **Check with a card**, lay a playing card (a Bicycle or any other
   poker-size card, 63.5 × 88.9 mm) on the outline and stretch the outline
   until it matches the card's edges. The scale is kept for that screen (the
-  iPhone Duo's two displays each get their own).
+  iPhone Duo's two displays each get their own). On a small phone held
+  upright (an iPhone SE, the iPhone Duo folded) the card's outline is
+  longer than the screen has room for, and FoldForm says to turn the phone
+  sideways. On an iPad mini (5th generation) do this check before you
+  trust the ruler: its estimated scale is about a quarter off until then.
 - **Fold** (iPhone Duo): the angle between the two halves. Rest the halves
   on two faces, inside a corner or over an edge, and keep still: the pill
   under the number fills for about a second, then turns green ("Held ·

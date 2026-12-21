@@ -26,6 +26,16 @@ Rectangle {
     // The outline's long side in points (what Done keeps).
     property real spanPt: 300
     property string problem: ""
+    // Held upright, a small phone (an iPhone SE, the iPhone Duo's outer
+    // display) is too short for the card's outline under the top row and
+    // the instructions: its far end and the handle would be below the
+    // screen. Sideways the long side and the handle are on it, so the
+    // instructions say that. Worked out from the window and the scale for
+    // the usual three lines of instructions (10 + 54 + 16 above the outline,
+    // 8 + 24 for its start and half the handle), not from their height now,
+    // which changes with what they say.
+    readonly property bool turnSideways: m ? area.vertical && cardLongMm * m.pointsPerMm + 32 > safeArea.height - top.height - 80
+                                           : false
 
     function open() {
         spanPt = cardLongMm * m.pointsPerMm
@@ -104,6 +114,7 @@ Rectangle {
         font.pixelSize: 14
         color: calibration.problem !== "" ? Theme.error : Theme.mutedText
         text: calibration.problem !== "" ? calibration.problem
+            : calibration.turnSideways ? "Turn the phone sideways: held upright, this screen is too short for the card's outline."
             : "Lay a playing card on the outline, its short edge on the outline's " + (area.vertical ? "top" : "left")
               + " edge, then drag the handle to the card's other end."
     }

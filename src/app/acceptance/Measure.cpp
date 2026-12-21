@@ -73,6 +73,11 @@ struct Size {
 };
 
 const Size kPhone{QStringLiteral("phone"), 402, 874, {62, 0, 34, 0}, true};
+// An iPhone SE (375 x 667 pt, a status bar and no home indicator), upright
+// and sideways: the smallest phone, for Check with a card.
+const Size kSe{QStringLiteral("se"), 375, 667, {20, 0, 0, 0}, true};
+const Size kSeSideways{QStringLiteral("se_sideways"), 667, 375, {0, 0, 0, 0}, true};
+constexpr double kSePointsPerInch = 163; // 326 pixels per inch at 2x
 const Size kDuoOuter{QStringLiteral("duo_outer"), 466, 678, {0, 84, 34, 0}, true};
 const Size kDuoInner{QStringLiteral("duo_inner"), 951, 669, {0, 84, 34, 0}, true};
 const Size kDuoTurned{QStringLiteral("duo_inner_turned"), 669, 951, {82, 0, 34, 0}, true};
@@ -717,6 +722,79 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
                 say("a toast says what it was kept as, and what next"), text(r, QStringLiteral("measureToastText")));
         r.check(shown(r, QStringLiteral("measureTray")) && shown(r, QStringLiteral("measureChip_0")), say("the tray shows it"));
         checkLayout(r, kPhone, QStringLiteral("phone ruler with the tray"));
+    });
+
+    // ---- check with a card on the smallest phone, held upright: the
+    // card's outline (88.9 mm, 570 pt at an iPhone SE's scale) is longer
+    // than the room under the instructions, its far end and the handle
+    // below the screen, so the card says to turn the phone sideways.
+    // Sideways the outline's long side and the handle are on the screen.
+    steps.push_back([&r] {
+        applySize(r, kSe);
+        r.check(measureOf(r).calibrate(measure::kPlayingCard.longMm * kSePointsPerInch / 25.4, measure::kPlayingCard.longMm),
+                say("SE: the scale an iPhone SE has"), AcceptanceRunner::num(measureOf(r).pointsPerMm()));
+    });
+    wait(steps, 3);
+    steps.push_back([&r] { r.check(r.tapItem(QStringLiteral("rulerCalibrate")), say("SE: tap Check with a card")); });
+    wait(steps, 2);
+    steps.push_back([&r] {
+        r.check(shown(r, QStringLiteral("cardCalibration")), say("SE upright: the card check opens"));
+        r.check(prop(r, QStringLiteral("cardCalibration"), "turnSideways").toBool()
+                    && text(r, QStringLiteral("cardInstructions")).startsWith(QStringLiteral("Turn the phone sideways")),
+                say("SE upright: it says to turn the phone sideways"), text(r, QStringLiteral("cardInstructions")));
+        // What must be reached upright is on the screen: Cancel, Done and
+        // the words. (The outline's far end is not: that is what they say.)
+        const QRectF safe = QRectF(0, kSe.safe[0], r.window()->width(), r.window()->height() - kSe.safe[0]).adjusted(-0.5, -0.5, 0.5, 0.5);
+        QStringList outside;
+        for (const char* name : {"cardCancel", "cardDone", "cardInstructions"}) {
+            QQuickItem* i = item(r, QString::fromLatin1(name));
+            if (!i || !i->isVisible() || !safe.contains(sceneRect(i)))
+                outside << QString::fromLatin1(name);
+        }
+        r.check(outside.isEmpty(), say("SE upright: Cancel, Done and the instructions are inside the safe area"), outside.join(QStringLiteral(", ")));
+        const QRectF handle = sceneRect(item(r, QStringLiteral("cardStretch")));
+        r.check(handle.bottom() > r.window()->height(), say("SE upright: the handle is indeed below the screen (why it says so)"),
+                AcceptanceRunner::num(handle.bottom()));
+        r.screenshot(QStringLiteral("measure_card_se_upright"));
+        applySize(r, kSeSideways);
+    });
+    wait(steps, 3);
+    steps.push_back([&r] {
+        const QString words = text(r, QStringLiteral("cardInstructions"));
+        r.check(shown(r, QStringLiteral("cardCalibration")) && !prop(r, QStringLiteral("cardCalibration"), "turnSideways").toBool()
+                    && words.contains(QStringLiteral("playing card")) && words.contains(QStringLiteral("left edge")),
+                say("SE sideways: the usual instructions, the card's short edge at the left"), words);
+        const QRectF window(0, 0, r.window()->width(), r.window()->height());
+        const QRectF handle = sceneRect(item(r, QStringLiteral("cardStretch")));
+        const QRectF outline = sceneRect(item(r, QStringLiteral("cardOutline")));
+        r.check(window.adjusted(-0.5, -0.5, 0.5, 0.5).contains(handle), say("SE sideways: the handle is on the screen"),
+                QStringLiteral("%1,%2 %3x%4").arg(handle.x()).arg(handle.y()).arg(handle.width()).arg(handle.height()));
+        r.check(outline.left() >= 0 && outline.right() <= window.right()
+                    && std::abs(outline.width() - measure::kPlayingCard.longMm * kSePointsPerInch / 25.4) < 0.01,
+                say("SE sideways: the outline's long side is on the screen, at the true scale"),
+                QStringLiteral("%1 to %2").arg(outline.left()).arg(outline.right()));
+        QStringList outside;
+        for (const char* name : {"cardCancel", "cardDone", "cardInstructions", "cardMinus", "cardPlus"}) {
+            QQuickItem* i = item(r, QString::fromLatin1(name));
+            if (!i || !i->isVisible() || !window.adjusted(-0.5, -0.5, 0.5, 0.5).contains(sceneRect(i)))
+                outside << QString::fromLatin1(name);
+        }
+        r.check(outside.isEmpty(), say("SE sideways: Cancel, Done, the instructions and the fine steps are on the screen"),
+                outside.join(QStringLiteral(", ")));
+        r.screenshot(QStringLiteral("measure_card_se_sideways"));
+        r.check(r.tapItem(QStringLiteral("cardCancel")), say("SE: Cancel"));
+    });
+    wait(steps, 2);
+    steps.push_back([&r] {
+        r.check(!shown(r, QStringLiteral("cardCalibration")), say("SE: the card check closes"));
+        // As it was: the estimate, on the phone.
+        measureOf(r).resetCalibration();
+        applySize(r, kPhone);
+    });
+    wait(steps, 3);
+    steps.push_back([&r, st] {
+        r.check(!measureOf(r).scaleCalibrated() && std::abs(measureOf(r).pointsPerMm() - st->ppm) < 1e-9, say("SE: the estimated scale again"),
+                AcceptanceRunner::num(measureOf(r).pointsPerMm()));
     });
 
     // ---- check with a card

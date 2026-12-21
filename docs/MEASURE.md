@@ -78,6 +78,19 @@ Plus, in the design itself:
   card's outline drawn at the current scale; lay a real card on it and stretch the outline
   until they match. The calibration is kept per screen (`screenKey`: "951x669@3"; the Duo's
   two displays get one each). Until then the readout says the scale is estimated.
+  Known limits (TD-186):
+  - **A small phone held upright** (an iPhone SE, 375 x 667 pt; the Duo's outer display): the
+    card's outline, 88.9 mm, is longer than the room under the top row and the instructions,
+    and its far end and the handle would be below the screen. There the instructions say
+    "Turn the phone sideways" (`CardCalibration.turnSideways`, from the window and the scale);
+    sideways the outline's long side and the handle are on the screen, which is all the check
+    uses (the card's short side runs off the bottom on those screens). The `measure`
+    acceptance scenario checks both ways round at 375 x 667 with an SE's scale.
+  - **iPad mini (5th generation)**: it has the 9.7-inch iPads' size in points (768 x 1024) at
+    the mini's 326 ppi, and the table cannot tell it from them without the model's name, so
+    its estimated scale is about 23 % off (a 100 mm part reads about 123 mm, and View → Actual
+    size is as far off). The reading says "estimated scale"; on that iPad, do the card check
+    first, which sets it right.
 - **The card** (Sam, 2026-11-04: measurements "built around a bicycle playing card instead of
   a business card"): a poker-size playing card, 63.5 x 88.9 mm (2.5 x 3.5 in,
   `measure::kPlayingCard`), is the only card: the scale check, the Fold's caliper and the
