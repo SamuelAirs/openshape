@@ -842,7 +842,10 @@ int main(int argc, char* argv[])
 
     // Automated runs (acceptance, demos, screenshots) never touch the user's
     // settings, recent files, window place or recovery copies: they get a
-    // throw-away folder, removed when they end.
+    // throw-away folder, removed when they end. (Every start, theirs and one
+    // with --data-dir too, clears the copies of placed photos that builds
+    // before 2026-12-21 left in the app's own data folder, which nothing
+    // reads: MeasureController::removeLeftoverPlacedCopies.)
     const bool automated = parser.isSet(acceptanceOption) || parser.isSet(demoOption) || parser.isSet(screenshotOption)
         || parser.isSet(writeSamplesOption);
     QString dataDir = parser.isSet(dataDirOption) ? QDir(parser.value(dataDirOption)).absolutePath() : QString();

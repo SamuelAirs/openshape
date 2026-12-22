@@ -76,7 +76,7 @@ Rectangle {
                 objectName: "shareFromFilesText"
                 Layout.fillWidth: true
                 text: overlay.noWay
-                      ? "STL files can't be imported on this iPhone yet: its file picker shows no files. Import the STL on an iPad or another iPhone, or bring the part in as a STEP file (File → Import STEP…)."
+                      ? "STL files can't be imported on this iPhone yet: its file picker shows no files. Import the STL in FoldForm on an iPad or another iPhone and send that project here, or share the part as a STEP file to FoldForm from the Files app (it opens as a new project)."
                       : overlay.kind === "step"
                       ? "In the Files app, touch and hold the STEP file, tap Share, then FoldForm. It opens here as a new project."
                       : "In the Files app, touch and hold the project, tap Share, then FoldForm. It opens here, and FoldForm keeps a copy in its folder."
