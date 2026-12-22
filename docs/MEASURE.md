@@ -47,19 +47,20 @@ marked as beta: no verdict from a device is recorded for them. Where a person me
   Check anything important another way." It stands under the readout's caption while one of
   the three is open. A narrow window has no readout before the Camera's first result, so the
   Camera shows the line itself until then. The help card's rows say "(beta)" and what it means.
-- **Room** (worked out from the layout on 2026-12-21, not yet seen on a device): on a phone
-  the Fold's and the Level's readout is one row (the caption beside Keep), and the line's two
-  rows fit beside Keep, so those instruments lose no more than a few points. The Camera's
+- **Room** (seen in the acceptance run's pictures of 2026-12-21, not yet on a device): on a
+  phone the Fold's and the Level's readout is one row (the caption beside Keep), and the line's
+  two rows fit beside Keep, so those instruments lose no more than a few points. The Camera's
   readout grows by the line's height (about 30 pt); on the Duo's outer display with a result
   and kept measurements showing, the Camera's own result card comes down from about 90 pt to
-  about 60 (its smallest is 56). TD-188 has the two places on that display where it is tight.
+  about 60 (its smallest is 56): tight there without LiDAR, whose hint is longer (TD-188).
 - The `measure` acceptance scenario checks the marks (on the three, not on Ruler and Photo;
   under the name and inside the tab at every size it visits and at 375 pt), the name a screen
   reader gets (through Qt's accessibility interface where the run has one), and the line (in
   the readout for the three, absent for Ruler and Photo, in the Camera before its first result
   at the phone's and the Duo's outer sizes).
 - The mark comes off an instrument by taking `beta: true` off its entry, once Sam's check of
-  it on a device is recorded; the listing's words are in docs/APP_STORE.md (its beta labels).
+  it on a device is recorded; TD-187 lists the texts that say beta. The App Store listing does
+  not: it calls the three new (docs/APP_STORE.md, section 3).
 
 Plus, in the design itself:
 
@@ -81,8 +82,9 @@ Plus, in the design itself:
   tall window with room beside it (the Duo unfolded and turned, an iPad held tall) it spans the
   whole height, and they and the Ruler's card sit in a column at its right. On the open Duo the
   scale grows from about 85 mm (down the short side, the readout's column beside it) to 141 mm
-  (113 mm turned). A phone (and the Duo's outer display) keeps the stacked layout, with the scale
-  along its longer free side.
+  (113 mm turned). A phone held upright (and the Duo's outer display) keeps the stacked layout,
+  with the scale along its longer free side; held sideways it is laid out as a wide window
+  ("Phones held sideways", below).
 - **At the screen's edge** (Sam, after build 63: "the ruler should be as close to the bevel as
   possible. This will help measure things that don't fit on the phone"): the scale lies against
   the safe area's edge (`MeasureRuler.atEdge`): the top edge of a wide window (the open Duo's top
@@ -135,6 +137,32 @@ Plus, in the design itself:
   the screen's; if the marks part at 100 mm, `kPlayingCard` takes the measured size.
   Calibrations already kept stay valid (a scale is a scale, whatever card found it).
 
+### Phones held sideways
+
+A phone stood on a long edge turns its window with it (rotation not locked), and the card check
+sends a small phone sideways, so every instrument has to work in a window 375 to 466 pt high.
+Until 2026-12-21 it did not: the Level was drawn over itself, a Camera outline's values pushed
+Keep below the screen, and on an iPhone SE and the Duo's outer display the readout covered the
+Ruler's scale. Now (`MeasureScreen.qml`, `MeasureLevel.qml`, `MeasureFold.qml`,
+`MeasureRuler.qml`):
+- A window at least 600 pt wide and under 500 high counts as **wide** too (it was from 760 on),
+  so the SE and the Duo's outer display get the readout beside the instrument, and the Ruler
+  the whole width.
+- **The column at the right** (`sideShort`): the reading's other values in one row that
+  scrolls, the buttons two in a row, so that Keep, Make sketch, Place in design and Use are on
+  the screen; the kept measurements show where there is room under them.
+- **The Level** (`body.beside`): under 370 pt of height the bubble or the edge stands beside the
+  number, on a small phone held upright with kept measurements too.
+- **The Fold**: the side view is as large as its room allows and left out where there is hardly
+  any; the caliper's calibration takes the number's place where both do not fit (the Duo's
+  outer display either way round, where the hold had covered Cancel and Calibrate).
+- **The Ruler's card** is lower (the card check as its icon), so that it stays off the scale.
+- **Still crowded** (TD-188): the Ruler's **Circle** on a phone held sideways, where the ring can
+  lie under the readout and the kept measurements. Hold the phone upright for it.
+- What the Duo's outer display leaves free when it is held sideways is not known (TD-150): the
+  scenarios `measure` and `measurelevelcal` check both guesses, an iPhone 16 Pro and an iPhone
+  SE sideways, and (the Level) an iPhone 13 mini.
+
 ### Fold (iPhone Duo)
 
 - UIKit's `UIHinge.angle` (radians, 0 closed, pi flat) read through a `UIHingeInteraction` on
@@ -185,8 +213,9 @@ Plus, in the design itself:
   30°); right at 45° the words flip between right and left end up and the reading may not
   hold; with rotation locked the drawn edge is turned with the screen (the number and the
   words are right). **Keep as reference** compares the two positions as the window sees them:
-  if the window turns between the two (rotation not locked, the phone turned onto another
-  edge), the angle shown is off by that turn. Keep and read with the phone the same way up.
+  if the window turns between the two (rotation not locked), the angle shown is wrong (kept on
+  a 20° slope and read on a 70° one, where the screen turns, it shows 71.3° for 50°). Keep and
+  read with the phone the same way up.
 
 #### Level: calibrating and checking
 
@@ -208,7 +237,9 @@ the slope half their difference (on a 2° slope with a 0.5° offset the readings
   reading: after **Turned** (which waits a whole steady second again, needed when the
   surface is level, as turning then changes nothing) or after the phone moved more than
   1.2° (lifting it to turn it). Each reading is the mean of the raw gravity over the steady
-  second. The result says the offset and the surface's slope; over 5° it is refused ("turn
+  second, in the device's own upright frame: the window may turn with the phone within that
+  second (the edge's angle is the same before and after), and the two frames must not mix.
+  The result says the offset and the surface's slope; over 5° it is refused ("turn
   it in the same spot"). A second hold in the other posture (lying vs standing) or on
   another edge is ignored with a line saying so.
 - **Kept**: QSettings `measure/levelOffset/<screen>/lyingX|lyingY` and `.../edge<n>`,
@@ -232,8 +263,10 @@ the slope half their difference (on a 2° slope with a 0.5° offset the readings
   taps (found within 0.05°), a level surface then reads 0.0 (also in landscape), Check
   agrees, standing calibrated apart (0.4° on a 1.5° shelf), then standing on a long edge with
   the window not turned (it reads the shelf's 1.9° and not 90°, is calibrated apart, reads
-  0.0 on a level shelf, and the same kept offset serves once the window turns), Reset, and
-  Check reports 0.6°.
+  0.0 on a level shelf, and the same kept offset serves once the window turns), then on the
+  other long edge with the window turning while the reading is held (the 0.4° found all the
+  same), Reset, and Check reports 0.6°. Last, the tightest places (calibrated, with kept
+  measurements, held and moved since): nothing of the Level lies over another part.
 
 ### Photo
 
@@ -621,12 +654,19 @@ the photo library is read through the system picker, which needs no permission; 
 need none.
 
 What is kept, exactly (2026-12-21, review finding B5):
-- **While measuring**: the picked or taken photo (iOS: copied into `TempLocation/measure`;
-  Windows: read where it is) and the straightened picture (`straight_<pid>_<n>.png` there).
-  `forgetFile` removes one when it is replaced, cleared or its view removed; the destructor
-  removes the rest. iOS ends the app without a normal exit, so a session's last files can stay
-  in the temporary folder until iOS empties it; nothing clears that folder at start (on
-  Windows two FoldForm windows share it).
+- **While measuring**: the photo and the straightened picture, both in `TempLocation/measure`.
+  On iOS the picker or the camera writes the photo there (`photo-<time>.jpg`). A file opened
+  from anywhere else, so every photo on Windows, is saved there first as an upright JPEG of at
+  most 4096 px a side (`photo_<pid>_<n>.jpg`, `adoptPickedFile`). The straightened picture is
+  `straight_<pid>_<n>.png`. `forgetFile` removes one when the photo is replaced or cleared (New:
+  `clearPhoto`; the Clear under the photo only removes the dimensions). It keeps the camera's
+  last photo and whatever a view of the set still shows; Remove view on the open view leaves its
+  files until the photo is replaced. The destructor removes the rest, also a file that was still
+  being written and one that Windows would not delete before (a view's small picture loading):
+  a file is on the list (`madeFiles_`) before it is written and leaves it once it is gone. iOS
+  ends the app without a normal exit, so a session's last files can stay in the temporary folder
+  until iOS empties it; nothing clears that folder at start (on Windows two FoldForm windows
+  share it), so after a crash on Windows they stay.
 - **A placed photo**: `addReferenceImage` reads the straightened file's bytes into the project
   at once (`MeasureController::straightImageFile`; `placePhotoViews` passes each view's file).
   The undo step (`AddReferenceImageCommand` holds the `ReferenceImage`), the recovery copy and

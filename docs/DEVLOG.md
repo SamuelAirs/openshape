@@ -1321,3 +1321,29 @@ had to wait until the dimensions' row existed.
 The description had 26 characters to spare, so a MEASURE section meant
 shortening every other one (docs/APP_STORE.md lists what is no longer
 spelled out). Nothing was tagged: PROJECT_STATUS.md has the steps.
+
+## 2026-12-21 — Nobody had held it sideways
+
+The last round before 0.4.0's tag was written in the afternoon without a
+build, then reviewed, built, run and mended in the evening. What is worth
+keeping:
+
+- **A phone stood on a long edge is a phone held sideways**, and the
+  Level's own words send people there ("stand it on an edge"), yet no
+  scenario had ever visited Measure in a window 402 points high. It was
+  drawn over itself. A reviewer found it without a build of the app, by
+  drawing the committed QML with `qml.exe` on the offscreen platform and
+  stand-in controllers: seconds a picture, no pointer taken. The scenarios
+  visit four such windows now (docs/MEASURE.md, "Phones held sideways").
+- **A value that is the same in two frames hides the moment the frame
+  changes.** With the edge's angle folded to the nearest quarter turn, the
+  reading no longer jumps when iOS turns the window, so the steady hold
+  runs across the turn, and an average of the raw vectors mixed both
+  frames. What spans a turn has to be kept in the device's own frame.
+- **A list of files to delete must outlive a delete that fails.** On
+  Windows a picture that is being read cannot be removed; the code took it
+  off its list first and so never tried again. One file a run, found by
+  looking into the temporary folder after a run that had passed.
+- **Two sentences of a privacy policy were wrong** because they were
+  written from what the code should do. The claims were then checked by a
+  small program that listed the folder.

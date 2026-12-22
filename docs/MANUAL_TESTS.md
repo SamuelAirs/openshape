@@ -16,7 +16,7 @@ Fold, Level and Camera are marked **Beta** in 0.4.0 (the owner's word,
 2026-12-21: no check of them on a device is recorded yet): a small "Beta"
 under their names in the row of tabs, and one line in each ("Beta: less
 tested on real devices. Check anything important another way."). Checks 2,
-3, 5, 12 and 19 below are theirs. The mark comes off a tool once its
+3, 5, 12, 19 and 31 below are theirs. The mark comes off a tool once its
 checks are done, on the owner's word: `beta: true` out of its entry in
 `MeasureScreen.qml` (`instruments`), the acceptance run's `isBeta`, and
 the label out of the texts (docs/TECHNICAL_DEBT.md, TD-187).
@@ -191,6 +191,15 @@ as 0.3.2 and are in every build after 64: they are the section "FoldForm
     where): about 25 mm, and Part height takes it. Then Distance across its
     top: about 100 mm. *Tell me: the height, the distance, and whether the
     dashed line made the top easy to find.*
+31. **Measure with the phone held sideways** (its rotation lock off). Level:
+    stand the phone on a long edge: the screen turns, the number stands at
+    the left and the bubble or the edge beside it, nothing over anything
+    else. Calibrate there twice: each time a fraction of a degree, about
+    the same. Photo and Camera: after a circle or an outline, Keep, Make
+    sketch and (from a value box) Use are all on the screen. The Duo folded
+    too: what its outer display leaves free that way round was never seen.
+    The Ruler's Circle is crowded sideways; hold the phone upright for it.
+    *Tell me: anything cut off or covered (a screenshot is plenty).*
 
 ## On Windows (the desktop shortcut)
 
