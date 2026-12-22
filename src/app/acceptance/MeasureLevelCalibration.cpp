@@ -11,10 +11,13 @@
 // reports the two readings agree; standing on an edge calibrated apart (0.4°
 // on a 1.5° shelf); standing on a long edge with the window not turned
 // (rotation locked) reads the shelf and not 90°, is calibrated apart in the
-// device's own edge's slot, and that slot serves once the window turns;
+// device's own edge's slot, and that slot serves once the window turns; on
+// the other long edge the window turns while the reading is being held;
 // Reset, and Check reports the 0.6° again. The steps and
 // the calibrated line at phone, iPhone Duo outer / inner / turned, iPad and
-// desktop sizes, inside the safe area with nothing over the bubble:
+// desktop sizes, inside the safe area with nothing over the bubble; the
+// tightest places (small phones, phones held sideways) with kept
+// measurements, nothing of the Level over another part:
 // pictures measurelevelcal_<stage>_<size>.png.
 
 #include "app/AcceptanceRunner.h"
@@ -51,6 +54,15 @@ const Size kDuoInner{QStringLiteral("duo_inner"), 951, 669, {0, 84, 34, 0}, true
 const Size kDuoTurned{QStringLiteral("duo_inner_turned"), 669, 951, {82, 0, 34, 0}, true};
 const Size kIpad{QStringLiteral("ipad"), 1180, 820, {24, 0, 20, 0}, true};
 const Size kDesktop{QStringLiteral("desktop"), 1400, 900, {0, 0, 0, 0}, false};
+// Little height: an iPhone SE, and phones held sideways (an iPhone 16 Pro,
+// an iPhone 13 mini, the SE, the Duo's outer display; its insets that way
+// round are not known, TD-150: both guesses).
+const Size kSe{QStringLiteral("se"), 375, 667, {20, 0, 0, 0}, true};
+const Size kPhoneSideways{QStringLiteral("phone_sideways"), 874, 402, {0, 62, 21, 62}, true};
+const Size kMiniSideways{QStringLiteral("mini_sideways"), 812, 375, {0, 50, 21, 50}, true};
+const Size kSeSideways{QStringLiteral("se_sideways"), 667, 375, {0, 0, 0, 0}, true};
+const Size kDuoOuterSideways{QStringLiteral("duo_outer_sideways"), 678, 466, {0, 59, 21, 59}, true};
+const Size kDuoOuterSidewaysBar{QStringLiteral("duo_outer_sideways_bar"), 678, 466, {82, 0, 34, 0}, true};
 
 // The simulated sensor and surfaces.
 const Vec2 kOffset{0.6, 0.0};   // the sensor, lying (degrees about each axis)
@@ -155,6 +167,32 @@ void checkLayout(AcceptanceRunner& r, const Size& s, const QString& where)
     r.check(vial && vial->isVisible() && v.width() >= 63 && v.bottom() <= footerTop.top() + 0.5 && v.top() >= sceneRect(number).bottom() - 0.5,
             say(where + QStringLiteral(": the bubble between the number and the footer")),
             QStringLiteral("vial %1..%2 (%3 wide), footer from %4").arg(v.top()).arg(v.bottom()).arg(v.width()).arg(footerTop.top()));
+}
+
+// Where there is little height: every part shown (the number and its words,
+// the drawing, the hold, the buttons, the calibrated line) is inside the
+// safe area, and none lies over another.
+void checkClear(AcceptanceRunner& r, const Size& s, const QString& where)
+{
+    const QRectF safe = QRectF(s.safe[3], s.safe[0], r.window()->width() - s.safe[3] - s.safe[1], r.window()->height() - s.safe[0] - s.safe[2]);
+    std::vector<std::pair<QString, QRectF>> parts;
+    QStringList wrong;
+    for (const char* name : {"levelHoldTag", "levelValue", "levelCaption", "levelNow", "levelBubbleVial", "levelEdgeBar", "levelHold", "levelMeasureAgain",
+                             "levelHoldHint", "levelKeepReference", "levelCheck", "levelCalReset", "levelCalibratedText", "measureReadout"}) {
+        QQuickItem* i = item(r, QString::fromLatin1(name));
+        if (!i || !i->isVisible() || i->width() <= 0 || i->height() <= 0)
+            continue;
+        const QRectF rect = sceneRect(i).adjusted(0.5, 0.5, -0.5, -0.5);
+        if (!safe.contains(rect))
+            wrong << QString::fromLatin1(name) + QStringLiteral(" outside");
+        for (const auto& [other, otherRect] : parts)
+            if (rect.intersects(otherRect))
+                wrong << QString::fromLatin1(name) + QStringLiteral(" over ") + other;
+        parts.emplace_back(QString::fromLatin1(name), rect);
+    }
+    // All but one of the two drawings.
+    r.check(parts.size() == 13 && wrong.isEmpty(), say(where + QStringLiteral(": every part shown, none over another")),
+            wrong.isEmpty() ? QStringLiteral("%1 parts").arg(parts.size()) : wrong.join(QStringLiteral(", ")));
 }
 
 std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
@@ -433,10 +471,56 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
         wait(steps, 1);
     }
 
+    // ---- the tightest places: calibrated (its line under the buttons), with
+    // kept measurements, held and moved since ("Now ..."). There the drawing
+    // stands beside the number. Lying, then standing (sideways: on the left
+    // long edge, the window turned with the phone).
+    steps.push_back([&r] {
+        auto& m = measureOf(r);
+        m.addMeasurement(QStringLiteral("length"), 70, QStringLiteral("Ruler"));
+        m.addMeasurement(QStringLiteral("angle"), 92.5, QStringLiteral("Fold"));
+        m.addMeasurement(QStringLiteral("area"), 3000, QStringLiteral("Photo"), QStringLiteral("Plate"));
+    });
+    for (const Size* s : {&kDuoOuter, &kSe, &kPhoneSideways, &kMiniSideways, &kSeSideways, &kDuoOuterSideways, &kDuoOuterSidewaysBar}) {
+        const int turn = s->width > s->height ? 1 : 0;
+        const auto standing = [turn](double deg) { return measure::uprightToWindow(edge(deg + kEdgeOffset, turn), turn); };
+        const auto flat = [turn](double deg) { return measure::uprightToWindow(misread(measure::fromLyingAngles({deg, 0}), kOffset), turn); };
+        steps.push_back([&r, s] { applySize(r, *s); });
+        wait(steps, 3);
+        steps.push_back([&r, s] { r.check(press(r, *s, QStringLiteral("measureButton")), say(s->name + QStringLiteral(": open"))); });
+        wait(steps, 2);
+        steps.push_back([&r, s, st, flat, turn] {
+            push(st, flat(3), turn);
+            r.check(press(r, *s, QStringLiteral("measureTab_level")), say(s->name + QStringLiteral(": Level")));
+        });
+        wait(steps, 1);
+        steps.push_back([st, flat, turn] { push(st, flat(6), turn, 2); });
+        wait(steps, 2);
+        steps.push_back([&r, s] {
+            r.check(measureOf(r).levelCalibrated() && text(r, QStringLiteral("levelValue")) == QStringLiteral("3.0") && shown(r, QStringLiteral("levelNow")),
+                    say(s->name + QStringLiteral(" tight: 3.0° held, moved since")), text(r, QStringLiteral("levelNow")));
+            checkClear(r, *s, s->name + QStringLiteral(" tight, lying"));
+            r.screenshot(QStringLiteral("measurelevelcal_tight_%1").arg(s->name));
+        });
+        steps.push_back([st, standing, turn] { push(st, standing(8), turn); });
+        steps.push_back([st, standing, turn] { push(st, standing(11), turn, 2); });
+        wait(steps, 2);
+        steps.push_back([&r, s] {
+            r.check(measureOf(r).levelCalibrated() && text(r, QStringLiteral("levelValue")) == QStringLiteral("8.0") && shown(r, QStringLiteral("levelNow")),
+                    say(s->name + QStringLiteral(" tight: standing, 8.0° held, moved since")), text(r, QStringLiteral("levelNow")));
+            checkClear(r, *s, s->name + QStringLiteral(" tight, standing"));
+            r.screenshot(QStringLiteral("measurelevelcal_tight_standing_%1").arg(s->name));
+            r.check(press(r, *s, QStringLiteral("measureClose")), say(s->name + QStringLiteral(": close")));
+        });
+        wait(steps, 1);
+    }
+
     // ---- clean up for the next scenarios
     steps.push_back([&r] {
         forgetCalibration();
         auto& m = measureOf(r);
+        for (const QVariant& e : m.measurements())
+            m.removeMeasurement(e.toMap().value(QStringLiteral("id")).toString());
         m.setDevices(ui::platformMeasureDevices());
         m.setClock(nullptr);
     });

@@ -56,15 +56,23 @@ Item {
     }
 
     Item {
+        id: body
         anchors.fill: parent
         visible: level.available
+        // Too short for the bubble (or the edge) under the number: a phone
+        // held sideways, as it is when it stands on a long edge and its
+        // window has turned with it; a small phone with kept measurements.
+        // It goes beside the number then, clear of the hold and the buttons.
+        readonly property bool beside: height < 370
+        readonly property real lane: beside ? width / 2 : width
 
         // The number.
         Column {
             id: number
             anchors.horizontalCenter: parent.horizontalCenter
+            anchors.horizontalCenterOffset: body.beside ? -body.width / 4 : 0
             y: 4
-            spacing: 2
+            spacing: body.beside ? 0 : 2
             MeasureHoldTag {
                 objectName: "levelHoldTag"
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -92,8 +100,15 @@ Item {
             Text {
                 objectName: "levelCaption"
                 anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.min(implicitWidth, body.lane - 8)
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                // Beside the drawing there is one short line of room (the
+                // readout next to it says "Edge").
+                readonly property string end: level.shown > 0.05 ? "right end up" : level.shown < -0.05 ? "left end up" : ""
                 text: level.reference ? "Angle to the kept position"
-                    : level.lying ? "Slope of the surface" : "Edge from level" + (level.shown > 0.05 ? " · right end up" : level.shown < -0.05 ? " · left end up" : "")
+                    : level.lying ? "Slope of the surface"
+                    : end === "" ? "Edge from level" : body.beside ? end.charAt(0).toUpperCase() + end.slice(1) : "Edge from level · " + end
                 font.pixelSize: 16
                 color: Theme.mutedText
             }
@@ -115,9 +130,10 @@ Item {
             objectName: "levelBubbleVial"
             visible: level.lying
             anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: number.bottom
-            anchors.topMargin: 14
-            readonly property real size: Math.max(64, Math.min(parent.width - 16, footer.y - y - 14, 300))
+            anchors.horizontalCenterOffset: body.beside ? body.width / 4 : 0
+            anchors.top: body.beside ? parent.top : number.bottom
+            anchors.topMargin: body.beside ? 4 : 14
+            readonly property real size: Math.max(64, Math.min(body.lane - 16, footer.y - y - 14, 300))
             width: size
             height: size
             Rectangle {
@@ -166,9 +182,10 @@ Item {
             objectName: "levelHorizon"
             visible: !level.lying
             anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: number.bottom
-            anchors.topMargin: 14
-            width: Math.min(parent.width - 16, 420)
+            anchors.horizontalCenterOffset: body.beside ? body.width / 4 : 0
+            anchors.top: body.beside ? parent.top : number.bottom
+            anchors.topMargin: body.beside ? 4 : 14
+            width: Math.min(body.lane - 16, 420)
             height: Math.max(60, Math.min(footer.y - y - 14, 220))
             Rectangle {
                 anchors.centerIn: parent
@@ -179,7 +196,9 @@ Item {
             Rectangle {
                 objectName: "levelEdgeBar"
                 anchors.centerIn: parent
-                width: parent.width * 0.86
+                // A steep edge is drawn shorter, so that its ends stay clear
+                // of the words over it and the hold under it.
+                width: Math.min(parent.width * 0.86, (parent.height - height) / Math.max(0.01, Math.abs(Math.sin(rotation * Math.PI / 180))))
                 height: 8
                 radius: 4
                 rotation: level.m ? -level.m.levelEdge : 0
@@ -201,7 +220,7 @@ Item {
         ColumnLayout {
             id: footer
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-            spacing: 8
+            spacing: body.beside ? 4 : 8
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
                 spacing: 8
@@ -284,7 +303,7 @@ Item {
                 ActionButton {
                     objectName: "levelKeepReference"
                     text: level.reference ? "Keep this position instead" : "Keep as reference"
-                    iconName: "keep"
+                    iconName: level.width < 300 ? "" : "keep" // room for the three in a row
                     outlined: true
                     onClicked: level.m.keepLevelReference()
                 }

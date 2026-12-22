@@ -248,6 +248,10 @@ Item {
                 id: outlineView
                 anchors.fill: parent
                 anchors.margins: 28
+                // Half of a length's label ("12345.6 mm") lies outside the
+                // outline's left and right sides.
+                anchors.leftMargin: 48
+                anchors.rightMargin: 48
                 visible: camera.resultMode === "outline" && !resultCard.compact
                 readonly property var pts: camera.resultMode === "outline" ? camera.result.outline : []
                 readonly property real bw: camera.resultMode === "outline" ? Math.max(1, camera.result.boundsWidth) : 1
@@ -281,6 +285,7 @@ Item {
                     Rectangle {
                         required property var modelData
                         required property int index
+                        objectName: "cameraSide_" + index
                         readonly property point a: outlineView.toView(outlineView.pts[index])
                         readonly property point b: outlineView.toView(outlineView.pts[(index + 1) % outlineView.pts.length])
                         x: (a.x + b.x) / 2 - width / 2

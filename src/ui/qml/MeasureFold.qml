@@ -91,12 +91,17 @@ Item {
             id: stage
             anchors { top: modes.bottom; topMargin: 8; left: parent.left; right: parent.right; bottom: footer.top; bottomMargin: 8 }
             readonly property real drawingHeight: Math.max(0, Math.min(height - number.height - 12, Math.min(Math.min(width, 380) * 0.42, 150) + 36))
+            // Calibrating where there is little height (the iPhone Duo's
+            // outer display): the card takes the number's place, or its
+            // buttons would lie under the hold.
+            readonly property bool cardAlone: fold.calibrating && height < number.height + 12 + caliperCard.height
 
             // The number, as large as the room allows.
             Column {
                 id: number
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: Math.max(0, (parent.height - height - 12 - stage.drawingHeight) * 0.3)
+                opacity: stage.cardAlone ? 0 : 1
                 spacing: 2
                 MeasureHoldTag {
                     objectName: "foldHoldTag"
@@ -149,13 +154,16 @@ Item {
             Item {
                 id: drawing
                 objectName: "foldDrawing"
-                visible: !fold.calibrating
+                visible: !fold.calibrating && arm > 30
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: number.bottom
                 anchors.topMargin: 12
                 width: Math.min(parent.width, 380)
                 height: stage.drawingHeight
-                readonly property real arm: Math.min(width * 0.42, 150)
+                // As long as the room above the hinge allows, so that an
+                // upright half is drawn whole (6: half its thickness); with
+                // hardly any room there is no drawing.
+                readonly property real arm: Math.min(width * 0.42, 150, hinge.y - 6)
                 readonly property real phi: (180 - Math.max(0, Math.min(180, fold.shownAngle))) * Math.PI / 180
                 readonly property point hinge: Qt.point(width / 2, height - 14)
                 readonly property point leftEnd: Qt.point(hinge.x - arm, hinge.y)
@@ -220,8 +228,8 @@ Item {
                 objectName: "caliperPanel"
                 visible: fold.calibrating
                 anchors.horizontalCenter: parent.horizontalCenter
-                anchors.top: number.bottom
-                anchors.topMargin: 12
+                anchors.top: stage.cardAlone ? parent.top : number.bottom
+                anchors.topMargin: stage.cardAlone ? 0 : 12
                 width: Math.min(parent.width, 400)
                 height: caliperColumn.implicitHeight + 32
                 ColumnLayout {
@@ -306,7 +314,8 @@ Item {
                 objectName: "foldHoldHint"
                 Layout.alignment: Qt.AlignHCenter
                 Layout.maximumWidth: Math.min(fold.width, 440)
-                visible: !fold.calibrating
+                // (Left out where the gap's extra row takes its room.)
+                visible: !fold.calibrating && !(fold.mode === "gap" && fold.height < 300)
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 text: fold.hasHold
@@ -323,6 +332,7 @@ Item {
                 spacing: 8
                 Text {
                     objectName: "caliperArmText"
+                    visible: fold.width >= 320
                     text: !fold.m ? "" : "Arm " + fold.m.formatValue("length", fold.m.caliperArmMm)
                                         + (fold.m.caliperCalibrated ? " · calibrated" : " · estimated")
                     font.pixelSize: 13

@@ -275,7 +275,9 @@ Rectangle {
     // lies against the screen's edge (the safe area's: the top of a wide
     // window, the left of a tall one), so a part too long for the phone can
     // lie beside it; across a wide window the header goes to the bottom.
-    readonly property bool wide: width >= 760 && width >= height * 1.1
+    // A small phone held sideways (an iPhone SE, the Duo's outer display) is
+    // too short for them one above the other, so it is laid out as wide too.
+    readonly property bool wide: (width >= 760 || (width >= 600 && height < 500)) && width >= height * 1.1
     // The Ruler's width down a tall window: its scale, the jaws' handles
     // and the distance between them.
     readonly property real rulerLane: 300
@@ -283,6 +285,12 @@ Rectangle {
     readonly property bool rulerDown: !wide && current === "ruler" && content.width >= rulerLane + 20 + 280
     // The readout and the kept measurements in a column at the right.
     readonly property bool side: wide ? !rulerAcross : rulerDown
+    // A phone held sideways: the column at the right is short. The reading's
+    // other values stand in one row that scrolls (as in a narrow window)
+    // and the buttons two in a row, or Keep, Make sketch and Use would be
+    // below the screen's end; the kept measurements show where room is left.
+    readonly property bool sideShort: side && height < 500
+    readonly property bool itemsInRow: !side || sideShort
     readonly property int pad: Theme.compact ? 12 : 20
 
     Item {
@@ -455,7 +463,7 @@ Rectangle {
             anchors { top: header.bottom; topMargin: screen.wide ? 16 : 12; right: parent.right; bottom: parent.bottom }
             width: !screen.side ? 0
                  : screen.rulerDown ? Math.min(340, content.width - screen.rulerLane - 20)
-                 : Math.min(340, Math.max(280, content.width * 0.3))
+                 : Math.min(340, Math.max(screen.sideShort ? 250 : 280, content.width * 0.3))
         }
         // The Ruler's card (its mode, its scale) at the bottom of that
         // column, when the Ruler runs down beside it.
@@ -553,20 +561,20 @@ Rectangle {
                     }
                 }
                 // The reading's other values: a tap shows it big (wrapped at
-                // the side; one row that scrolls in a narrow window).
+                // the side; one row that scrolls where there is less room).
                 Flow {
                     Layout.fillWidth: true
-                    visible: screen.side && screen.readingItems.length > 1
+                    visible: !screen.itemsInRow && screen.readingItems.length > 1
                     spacing: 6
                     Repeater {
-                        model: screen.side ? screen.readingItems : []
+                        model: screen.itemsInRow ? [] : screen.readingItems
                         delegate: ItemChip {}
                     }
                 }
                 Flickable {
                     Layout.fillWidth: true
                     Layout.preferredHeight: itemRow.height
-                    visible: !screen.side && screen.readingItems.length > 1
+                    visible: screen.itemsInRow && screen.readingItems.length > 1
                     contentWidth: itemRow.width
                     contentHeight: itemRow.height
                     clip: true
@@ -576,7 +584,7 @@ Rectangle {
                         id: itemRow
                         spacing: 6
                         Repeater {
-                            model: screen.side ? [] : screen.readingItems
+                            model: screen.itemsInRow ? screen.readingItems : []
                             delegate: ItemChip {}
                         }
                     }
@@ -584,12 +592,16 @@ Rectangle {
                 GridLayout {
                     Layout.fillWidth: true
                     visible: screen.side || screen.forKind !== "" || screen.actions.length > 0
-                    columns: screen.side ? 1 : Math.max(1, (screen.forKind !== "" ? 1 : 0) + screen.actions.length)
+                    readonly property int others: (screen.forKind !== "" ? 1 : 0) + screen.actions.length
+                    columns: screen.sideShort ? 2 : screen.side ? 1 : Math.max(1, others)
                     rowSpacing: 8
                     columnSpacing: 8
                     ActionButton {
                         objectName: "measureKeepWide"
                         Layout.fillWidth: true
+                        Layout.preferredWidth: screen.sideShort ? 1 : -1
+                        // Two in a row: a row of its own when the others are even.
+                        Layout.columnSpan: screen.sideShort && parent.others % 2 === 0 ? 2 : 1
                         visible: screen.side
                         text: "Keep"
                         iconName: "keep"
@@ -603,8 +615,10 @@ Rectangle {
                             required property var modelData
                             objectName: "measureAction_" + modelData.key
                             Layout.fillWidth: true
+                            Layout.preferredWidth: screen.sideShort ? 1 : -1
                             text: modelData.label
-                            iconName: modelData.icon || ""
+                            fontSize: screen.sideShort ? 12 : 13
+                            iconName: screen.sideShort ? "" : modelData.icon || ""
                             outlined: true
                             enabled: modelData.enabled === undefined || modelData.enabled
                             onClicked: screen.currentInstrument.runAction(modelData.key)
@@ -613,8 +627,10 @@ Rectangle {
                     ActionButton {
                         objectName: "measureUse"
                         Layout.fillWidth: true
+                        Layout.preferredWidth: screen.sideShort ? 1 : -1
                         visible: screen.forKind !== ""
                         accent: true
+                        fontSize: screen.sideShort ? 12 : 13
                         enabled: screen.useItem !== null
                         text: screen.useItem ? "Use " + screen.m.formatValue(screen.useItem.quantity, screen.useItem.value)
                                              : screen.forKind === "angle" ? "Use an angle" : "Use a length"
@@ -630,7 +646,7 @@ Rectangle {
             objectName: "measureTray"
             m: screen.m
             vertical: screen.side
-            visible: screen.side || screen.m.measurements.length > 0
+            visible: screen.side ? !screen.sideShort || height >= 76 : screen.m.measurements.length > 0
             x: screen.side ? sideColumn.x : screen.rulerAcross ? readout.width + 16 : 0
             y: screen.side ? readout.y + readout.height + 16
                : screen.rulerAcross ? readout.y + (readout.height - height) / 2

@@ -220,7 +220,7 @@ Item {
             objectName: "rulerDistanceLabel"
             readonly property real mid: ruler.along((ruler.shownA + ruler.shownB) / 2)
             x: ruler.vertical ? Math.max(0, Math.min(ruler.width - width, ruler.handleB + 34)) : Math.max(0, Math.min(ruler.width - width, mid - width / 2))
-            y: ruler.vertical ? Math.max(0, Math.min(ruler.height - height, mid - height / 2)) : ruler.handleB + 34
+            y: ruler.vertical ? Math.max(0, Math.min(ruler.height - height, mid - height / 2)) : Math.max(strip.height, Math.min(ruler.height - height, ruler.handleB + 34))
             width: distanceText.implicitWidth + 24
             height: 32
             radius: 16
@@ -343,6 +343,9 @@ Item {
 
     // ---------------------------------------------------------------- mode and scale
     // At the instrument's bottom right, or filling controlsHost's width.
+    // Where there is little height (a phone held sideways) the mode and the
+    // card check stand side by side, so that the card stays off the scale.
+    readonly property bool controlsLow: !controls.hosted && !vertical && height < 230
     readonly property real controlsInsetW: controls.hosted ? 0 : controls.width + 12
     readonly property real controlsInsetH: controls.hosted ? 0 : controls.height + 12
     MeasureCard {
@@ -382,27 +385,34 @@ Item {
             Text {
                 Layout.fillWidth: true
                 Layout.topMargin: -6
-                visible: ruler.m && !ruler.m.scaleCalibrated && text !== ""
+                visible: ruler.m && !ruler.m.scaleCalibrated && text !== "" && !ruler.controlsLow
                 text: ruler.m ? ruler.m.scaleNote : ""
                 font.pixelSize: 11
                 color: Theme.mutedText
                 elide: Text.ElideRight
             }
-            MeasureSegmented {
+            GridLayout {
                 Layout.fillWidth: true
-                namePrefix: "rulerMode_"
-                showIcons: false
-                model: [{ key: "length", label: "Length" }, { key: "circle", label: "Circle" }]
-                current: ruler.mode
-                onPicked: (key) => ruler.mode = key
-            }
-            ActionButton {
-                objectName: "rulerCalibrate"
-                Layout.fillWidth: true
-                text: "Check with a card"
-                iconName: "card"
-                outlined: true
-                onClicked: ruler.screen.openCalibration()
+                columns: ruler.controlsLow ? 2 : 1
+                rowSpacing: 8
+                columnSpacing: 8
+                MeasureSegmented {
+                    Layout.fillWidth: true
+                    namePrefix: "rulerMode_"
+                    showIcons: false
+                    model: [{ key: "length", label: "Length" }, { key: "circle", label: "Circle" }]
+                    current: ruler.mode
+                    onPicked: (key) => ruler.mode = key
+                }
+                ActionButton {
+                    objectName: "rulerCalibrate"
+                    Layout.fillWidth: !ruler.controlsLow
+                    text: "Check with a card"
+                    iconName: "card"
+                    iconOnly: ruler.controlsLow
+                    outlined: true
+                    onClicked: ruler.screen.openCalibration()
+                }
             }
         }
     }

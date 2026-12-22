@@ -61,6 +61,7 @@
 
 #include <array>
 #include <cmath>
+#include <initializer_list>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -89,6 +90,13 @@ const Size kDuoInner{QStringLiteral("duo_inner"), 951, 669, {0, 84, 34, 0}, true
 const Size kDuoTurned{QStringLiteral("duo_inner_turned"), 669, 951, {82, 0, 34, 0}, true};
 const Size kIpad{QStringLiteral("ipad"), 1180, 820, {24, 0, 20, 0}, true};
 const Size kDesktop{QStringLiteral("desktop"), 1400, 900, {0, 0, 0, 0}, false};
+// Phones held sideways: an iPhone 16 Pro, and the Duo's outer display. Its
+// insets that way round are not known (TD-150): both guesses, the Duo
+// scenario's (the sides) and the bar along the top, as on the inner display
+// turned.
+const Size kPhoneSideways{QStringLiteral("phone_sideways"), 874, 402, {0, 62, 21, 62}, true};
+const Size kDuoOuterSideways{QStringLiteral("duo_outer_sideways"), 678, 466, {0, 59, 21, 59}, true};
+const Size kDuoOuterSidewaysBar{QStringLiteral("duo_outer_sideways_bar"), 678, 466, {82, 0, 34, 0}, true};
 
 // The table in the generated photo (mm): a card, a 100 mm bar, a 60 x 50 mm
 // plate and a washer 30 mm across.
@@ -284,6 +292,48 @@ void checkBetaNote(AcceptanceRunner& r, const QString& where, const QString& key
                                            : inCamera ? QStringLiteral("in the Camera") : QStringLiteral("nowhere"))
                 .arg(rect.width())
                 .arg(rect.height()));
+}
+
+// The named buttons are all shown, and inside the safe area.
+void checkReach(AcceptanceRunner& r, const Size& s, const QString& what, std::initializer_list<const char*> names)
+{
+    const QRectF safe = QRectF(s.safe[3], s.safe[0], s.width - s.safe[3] - s.safe[1], s.height - s.safe[0] - s.safe[2])
+                            .adjusted(-0.5, -0.5, 0.5, 0.5);
+    QStringList missing;
+    for (const char* name : names) {
+        QQuickItem* i = item(r, QString::fromLatin1(name));
+        const QRectF rect = sceneRect(i);
+        if (!i || !i->isVisible() || rect.isEmpty() || !safe.contains(rect))
+            missing << QStringLiteral("%1 ends at %2, %3").arg(QString::fromLatin1(name)).arg(rect.right()).arg(rect.bottom());
+    }
+    r.check(missing.isEmpty(), say(what), missing.join(QStringLiteral("; ")));
+}
+
+// The drawings are whole: the Fold's upright half ends inside its drawing
+// (shown where there is room for one), and the lengths on an outline from the
+// camera lie inside its card.
+void checkDrawing(AcceptanceRunner& r, const QString& where, const QString& key)
+{
+    if (key == QStringLiteral("fold")) {
+        QQuickItem* drawing = item(r, QStringLiteral("foldDrawing"));
+        const double top = drawing ? drawing->property("rightEnd").toPointF().y() : -1;
+        r.check(drawing && (!drawing->isVisible() || top >= 5), say(where + QStringLiteral(": both halves are drawn whole")),
+                drawing && drawing->isVisible() ? AcceptanceRunner::num(top) : QStringLiteral("no room for the drawing"));
+    } else if (key == QStringLiteral("camera")) {
+        const QRectF card = sceneRect(item(r, QStringLiteral("cameraResult")));
+        int seen = 0;
+        QStringList cut;
+        for (int i = 0; i < 4; ++i) {
+            QQuickItem* side = item(r, QStringLiteral("cameraSide_%1").arg(i));
+            if (!side || !side->isVisible())
+                continue;
+            ++seen;
+            if (!card.contains(sceneRect(side)))
+                cut << QString::number(i + 1);
+        }
+        r.check(cut.isEmpty(), say(where + QStringLiteral(": the sides' lengths are inside the card")),
+                cut.isEmpty() ? QStringLiteral("%1 shown").arg(seen) : cut.join(QStringLiteral(", ")));
+    }
 }
 
 // The Ruler takes the window's long side where there is room (docs/MEASURE.md):
@@ -558,6 +608,36 @@ void fingerDrag(Steps& steps, AcceptanceRunner& r, const StatePtr& st, std::func
                 midway();
         });
     steps.push_back([&r, st, delta] { r.touchRelease(st->dragFrom + delta); });
+}
+
+// The caliper's calibration on the Duo's outer display (the Fold is open, the
+// angle held): its buttons on the screen and clear of the hold under them.
+void addCaliperSteps(Steps& steps, AcceptanceRunner& r, const Size& s)
+{
+    steps.push_back([&r, s] { r.check(press(r, s, QStringLiteral("foldMode_gap")), say(s.name + QStringLiteral(" fold: Gap"))); });
+    wait(steps, 1);
+    steps.push_back([&r, s] {
+        r.screenshot(QStringLiteral("measure_fold_gap_%1").arg(s.name));
+        r.check(press(r, s, QStringLiteral("caliperCalibrate")), say(s.name + QStringLiteral(" fold: Calibrate with a card")));
+    });
+    wait(steps, 2);
+    steps.push_back([&r, s] {
+        const QString where = s.name + QStringLiteral(" fold, calibrating the gap");
+        checkReach(r, s, where + QStringLiteral(": Cancel and Calibrate are on the screen"), {"caliperCancel", "caliperCalibrateDone"});
+        QStringList over;
+        for (const char* button : {"caliperCancel", "caliperCalibrateDone"})
+            for (const char* other : {"foldHold", "foldMeasureAgain", "measureReadout"}) {
+                QQuickItem* i = item(r, QString::fromLatin1(other));
+                if (i && i->isVisible() && sceneRect(i).intersects(sceneRect(item(r, QString::fromLatin1(button)))))
+                    over << QString::fromLatin1(other) + QStringLiteral(" over ") + QString::fromLatin1(button);
+            }
+        r.check(over.isEmpty(), say(where + QStringLiteral(": nothing lies over them")), over.join(QStringLiteral(", ")));
+        r.screenshot(QStringLiteral("measure_fold_calibrate_%1").arg(s.name));
+        r.check(press(r, s, QStringLiteral("caliperCancel")), say(where + QStringLiteral(": Cancel")));
+    });
+    wait(steps, 1);
+    steps.push_back([&r, s] { r.check(press(r, s, QStringLiteral("foldMode_angle")), say(s.name + QStringLiteral(" fold: Angle again"))); });
+    wait(steps, 1);
 }
 
 // ---------------------------------------------------------------- the design
@@ -1144,6 +1224,8 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
         r.check(m.hasLevelReference() && std::abs(m.relativeAngle() - 35) < 1e-6, say("level: 35° to the kept position"),
                 AcceptanceRunner::num(m.relativeAngle()));
         r.check(std::abs(readoutNumber(r) - 35) < 0.06, say("level: the readout shows it"));
+        r.check(sceneRect(item(r, QStringLiteral("levelHorizon"))).adjusted(-1, -1, 1, 1).contains(sceneRect(item(r, QStringLiteral("levelEdgeBar")))),
+                say("level: a 45° edge is drawn inside its own room"));
         r.screenshot(QStringLiteral("measure_level_reference_phone"));
         r.check(r.tapItem(QStringLiteral("levelClearReference")), say("level: Clear"));
     });
@@ -1782,6 +1864,7 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
                 checkLayout(r, *s, s->name + QLatin1Char(' ') + key);
                 checkTabs(r, s->name + QLatin1Char(' ') + key);
                 checkBetaNote(r, s->name + QLatin1Char(' ') + key, key);
+                checkDrawing(r, s->name + QLatin1Char(' ') + key, key);
                 if (key == QStringLiteral("ruler") && s != &kPhone && s != &kDuoOuter)
                     checkRulerLongSide(r, *s);
                 if (key == QStringLiteral("ruler"))
@@ -1790,6 +1873,8 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
             });
             if (key == QStringLiteral("ruler") && unfolded)
                 addFoldCreaseSteps(steps, r, st, *s);
+            if (key == QStringLiteral("fold") && s == &kDuoOuter)
+                addCaliperSteps(steps, r, *s);
             // A narrow window has no readout before the Camera's first
             // result: the Camera says what Beta means itself until one is
             // back (the outline again, as the pictures that follow expect).
@@ -1856,6 +1941,70 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
             r.check(press(r, *s, QStringLiteral("measureClose")), say(s->name + QStringLiteral(": close")));
             measureOf(r).setAssumeFoldingDisplay(false);
         });
+        wait(steps, 1);
+    }
+
+    // ---- phones held sideways: standing on a long edge the window turns
+    // with the phone, and a small phone is turned for the card check. The
+    // window is short: nothing lies over the Ruler's scale, and the readout's
+    // buttons are all on the screen, also with a value box waiting for Use.
+    // (The Level there: the measurelevelcal scenario.)
+    for (const Size* s : {&kPhoneSideways, &kSeSideways, &kDuoOuterSideways, &kDuoOuterSidewaysBar}) {
+        const bool duo = s == &kDuoOuterSideways || s == &kDuoOuterSidewaysBar; // the Fold is the Duo's
+        steps.push_back([&r, s] { applySize(r, *s); });
+        wait(steps, 3);
+        steps.push_back([&r, s] { r.check(press(r, *s, QStringLiteral("measureButton")), say(s->name + QStringLiteral(": open"))); });
+        wait(steps, 2);
+        steps.push_back([st, duo] {
+            for (int i = 0; i < 25 && duo; ++i)
+                pushHinge(st, 92.5);
+        });
+        for (const char* instrument : {"ruler", "fold", "photo", "camera"}) {
+            const QString key = QString::fromLatin1(instrument);
+            if (key == QStringLiteral("fold") && !duo)
+                continue;
+            steps.push_back([&r, s, key] { r.check(press(r, *s, QStringLiteral("measureTab_") + key), say(s->name + QStringLiteral(": ") + key)); });
+            wait(steps, 2);
+            steps.push_back([&r, s, key] {
+                const QString where = s->name + QLatin1Char(' ') + key;
+                checkLayout(r, *s, where);
+                checkTabs(r, where);
+                checkBetaNote(r, where, key);
+                checkDrawing(r, where, key);
+                if (key == QStringLiteral("ruler")) {
+                    checkRulerLongSide(r, *s);
+                    checkRulerAtEdge(r, *s);
+                    r.check(!sceneRect(item(r, QStringLiteral("rulerDistanceLabel"))).intersects(sceneRect(item(r, QStringLiteral("measureReadout")))),
+                            say(where + QStringLiteral(": the distance between the jaws stands clear of the readout")));
+                } else if (key == QStringLiteral("fold")) {
+                    checkReach(r, *s, where + QStringLiteral(": Keep is on the screen"), {"measureKeepWide"});
+                } else if (key == QStringLiteral("photo")) {
+                    checkReach(r, *s, where + QStringLiteral(": Keep, Make sketch and Place in design are on the screen"),
+                               {"measureKeepWide", "measureAction_circleSketch", "measureAction_placeImage"});
+                } else {
+                    checkReach(r, *s, where + QStringLiteral(": Keep and Make sketch are on the screen"),
+                               {"measureKeepWide", "measureAction_outlineSketch"});
+                }
+                r.screenshot(QStringLiteral("measure_%1_%2").arg(key, s->name));
+            });
+            if (key == QStringLiteral("fold"))
+                addCaliperSteps(steps, r, *s);
+            if (key != QStringLiteral("photo") && key != QStringLiteral("camera"))
+                continue;
+            steps.push_back([&r] {
+                if (QQuickItem* screen = item(r, QStringLiteral("measureScreen")))
+                    screen->setProperty("forKind", QStringLiteral("length")); // as opened from a value box
+            });
+            wait(steps, 2);
+            steps.push_back([&r, s, key] {
+                checkReach(r, *s, s->name + QLatin1Char(' ') + key + QStringLiteral(", for a value box: Keep, its other buttons and Use are on the screen"),
+                           {"measureKeepWide", key == QStringLiteral("photo") ? "measureAction_circleSketch" : "measureAction_outlineSketch", "measureUse"});
+                r.screenshot(QStringLiteral("measure_%1_use_%2").arg(key, s->name));
+                if (QQuickItem* screen = item(r, QStringLiteral("measureScreen")))
+                    screen->setProperty("forKind", QString());
+            });
+        }
+        steps.push_back([&r, s] { r.check(press(r, *s, QStringLiteral("measureClose")), say(s->name + QStringLiteral(": close"))); });
         wait(steps, 1);
     }
 
