@@ -342,6 +342,26 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
                 AcceptanceRunner::num(m.levelEdge()));
     });
 
+    // ---- rotation not locked: the window turns with the phone while it is
+    // held (iOS turns it some tenths of a second after the phone is up). The
+    // edge's angle is the same before and after, so the hold spans the turn,
+    // and its reading must not mix the two frames.
+    wait(steps, 1);
+    steps.push_back([&r] { r.check(r.tapItem(QStringLiteral("levelCalibrate")), say("the window turns: tap Calibrate on the other long edge")); });
+    steps.push_back([st] {
+        push(st, edge(kShelf + kEdgeOffset, 1), 0, 5);
+        push(st, measure::uprightToWindow(edge(kShelf + kEdgeOffset, 1), 1), 1, 20);
+    });
+    steps.push_back([&r] { r.check(measureOf(r).levelCalStep() == 2 && r.tapItem(QStringLiteral("levelCalTurned")), say("the window turns: held; tap Turned")); });
+    steps.push_back([st] { push(st, measure::uprightToWindow(edge(-kShelf + kEdgeOffset, 1), 1), 1); });
+    wait(steps, 1);
+    steps.push_back([&r] {
+        auto& m = measureOf(r);
+        r.check(m.levelCalStep() == 3 && std::abs(m.levelCalFound() - kEdgeOffset) < 0.05, say("the window turns: the 0.4° offset is found all the same"),
+                AcceptanceRunner::num(m.levelCalFound()) + QStringLiteral(": ") + m.levelCalResult());
+        r.check(r.tapItem(QStringLiteral("levelCalDone")), say("the window turns: Done"));
+    });
+
     // ---- Reset (lying), and Check reports the offset again
     steps.push_back([st] { push(st, misread({0, 0, -1}, kOffset)); });
     wait(steps, 1);

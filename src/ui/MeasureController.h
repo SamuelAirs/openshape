@@ -633,14 +633,14 @@ private:
         int step = 0;
         bool firstLying = true;
         int firstEdge = 0; // standing: the device's edge of the first reading
-        measure::Gravity first; // upright frame (lying) or the window's (standing)
+        measure::Gravity first; // the device's upright frame, as recentGravity_
         QString result;
         double found = std::numeric_limits<double>::quiet_NaN();
     };
     LevelCalibration levelCal_;
     measure::Gravity rawGravity_; // the window's frame, as the sensors gave it
     int gravityTurn_ = 0;
-    std::deque<std::pair<double, measure::Gravity>> recentGravity_; // (now(), raw)
+    std::deque<std::pair<double, measure::Gravity>> recentGravity_; // (now(), raw, in the device's upright frame)
 
     bool photoBusy_ = false;
     int photoGeneration_ = 0;

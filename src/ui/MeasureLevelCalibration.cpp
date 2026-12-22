@@ -70,7 +70,9 @@ void MeasureController::correctGravity(const GravityReading& reading)
     rawGravity_ = {reading.x, reading.y, reading.z};
     gravityTurn_ = quarter(reading.turn);
     const double t = now();
-    recentGravity_.emplace_back(t, rawGravity_);
+    // In the device's own frame: the window may turn with the phone between
+    // two of them (rotation not locked), and levelCalHold averages them.
+    recentGravity_.emplace_back(t, measure::windowToUpright(rawGravity_, gravityTurn_));
     while (!recentGravity_.empty() && recentGravity_.front().first < t - 1.5)
         recentGravity_.pop_front();
     applyLevelCorrection();
@@ -171,7 +173,10 @@ void MeasureController::resetLevelCalibration()
 // (turned) and the result.
 void MeasureController::levelCalHold()
 {
-    // The raw readings of the steady second, averaged.
+    // The raw readings of the steady second, averaged, in the device's own
+    // upright frame: the slope and the edge's angle do not change when the
+    // window turns with the phone, so one hold can have readings from before
+    // and after a turn.
     const double t = now();
     Vec3 sum;
     int n = 0;
@@ -180,14 +185,12 @@ void MeasureController::levelCalHold()
             sum = sum + Vec3{g.x, g.y, g.z};
             ++n;
         }
-    const measure::Gravity raw = n > 0 ? measure::Gravity{sum.x / n, sum.y / n, sum.z / n} : rawGravity_;
-    const measure::Tilt rawTilt = measure::tiltFrom(raw);
-    const bool lying = rawTilt.lying;
-    const int turn = gravityTurn_;
-    // Standing: the device's edge it stands on, the same whether or not the
-    // window has turned with it; the reading stays in the window's frame.
-    const int edge = measure::standingEdge(rawTilt.edgeQuarter, turn);
-    const measure::Gravity reading = lying ? measure::windowToUpright(raw, turn) : raw;
+    const measure::Gravity reading =
+        n > 0 ? measure::Gravity{sum.x / n, sum.y / n, sum.z / n} : measure::windowToUpright(rawGravity_, gravityTurn_);
+    const measure::Tilt tilt = measure::tiltFrom(reading);
+    const bool lying = tilt.lying;
+    // Standing: the device's edge it stands on (upright, turn 0).
+    const int edge = measure::standingEdge(tilt.edgeQuarter, 0);
 
     if (levelCal_.step == 1) {
         levelCal_.firstLying = lying;
@@ -196,7 +199,7 @@ void MeasureController::levelCalHold()
         levelCal_.step = 2;
         levelCal_.result.clear();
         OS_LOG(Info, App) << "measure: level " << levelCal_.mode.toStdString() << ", first reading (" << (lying ? "lying" : "standing")
-                          << "): " << raw.x << ", " << raw.y << ", " << raw.z;
+                          << "): " << reading.x << ", " << reading.y << ", " << reading.z;
         return;
     }
     if (lying != levelCal_.firstLying || (!lying && edge != levelCal_.firstEdge)) {
@@ -206,7 +209,7 @@ void MeasureController::levelCalHold()
         level_.clearHold();
         return;
     }
-    OS_LOG(Info, App) << "measure: level " << levelCal_.mode.toStdString() << ", turned reading: " << raw.x << ", " << raw.y << ", " << raw.z;
+    OS_LOG(Info, App) << "measure: level " << levelCal_.mode.toStdString() << ", turned reading: " << reading.x << ", " << reading.y << ", " << reading.z;
     const bool check = levelCal_.mode == QLatin1String("check");
     QSettings settings;
     if (lying) {
@@ -234,7 +237,7 @@ void MeasureController::levelCalHold()
             }
         }
     } else {
-        const double e1 = measure::tiltFrom(levelCal_.first).edgeDeg, e2 = rawTilt.edgeDeg;
+        const double e1 = measure::tiltFrom(levelCal_.first).edgeDeg, e2 = tilt.edgeDeg;
         const std::size_t ti = std::size_t(edge);
         if (check) {
             const double off = levelCal_.edgeKept[ti] ? levelCal_.edgeOffset[ti] : 0.0;
