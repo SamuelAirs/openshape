@@ -842,10 +842,11 @@ spirit level, a tape measure). The Ruler and Photo carry no mark.
   until it fits a coin, a washer or a cap; **Make sketch** draws that circle.
   iOS doesn't say how big its screens are, so FoldForm starts from its
   table of iPhones and iPads (the line under the ruler says "estimated"):
-  tap **Check with a card**, lay a playing card (a Bicycle or any other
-  poker-size card, 63.5 × 88.9 mm) on the outline and stretch the outline
-  until it matches the card's edges. The scale is kept for that screen (the
-  iPhone Duo's two displays each get their own). On a small phone held
+  tap **Check with a card** (a phone held sideways shows it as a small card
+  icon), lay a playing card (a Bicycle or any other poker-size card, 63.5 ×
+  88.9 mm) on the outline and stretch the outline until it matches the
+  card's edges. The scale is kept for that screen (the iPhone Duo's two
+  displays each get their own). On a small phone held
   upright (an iPhone SE, the iPhone Duo folded) the card's outline is
   longer than the screen has room for, and FoldForm says to turn the phone
   sideways (with the phone's rotation lock off, or the screen does not
@@ -869,7 +870,7 @@ spirit level, a tape measure). The Ruler and Photo carry no mark.
   45° reads from the next edge round (a 60° ramp reads 30°). **Keep as
   reference**, then lay the phone on a second surface the same way round:
   the angle between the two (if the screen turns between the two, the angle
-  is off by that turn: keep the phone the same way up).
+  shown is wrong: keep the phone the same way up).
   Held like the fold: set it down, keep still, and it says HELD.
   **Calibrate** takes the motion sensors' small offset off, with no level
   surface needed: set the phone down on any steady surface and keep still,
@@ -967,7 +968,10 @@ spirit level, a tape measure). The Ruler and Photo carry no mark.
   by name (a kept measurement's **Add to project**, then type its name in
   any value box, e.g. `length_1 - 2`, or tap its key on the keypad; a kept
   measurement in the project shows a green check); or as a shape (**Make
-  sketch**, **Make box**, or a straightened photo placed in the design).
+  sketch**, **Make box**, or a straightened photo placed in the design). A
+  shape made in Measure opened from Home goes into the design that is open
+  behind Home (a new untitled one when FoldForm has just started), and
+  FoldForm shows you that design.
 - **Measurements in the project**: the Model panel's **Measurements**
   (below the steps) are saved with the project, each under a name such as
   `shelf_depth`. Type the name in any value box, alone or in arithmetic:
@@ -988,15 +992,20 @@ spirit level, a tape measure). The Ruler and Photo carry no mark.
 - **File → Import STL…**: an STL mesh as a body (each closed piece one
   body). Not on the iPhone Duo yet: its file picker shows no files, and
   FoldForm takes only projects and STEP files shared from the Files app,
-  so there the menu item says so. Import the STL on an iPad, another iPhone
-  or the computer, or bring the part in as a STEP file.
-- Everything stays on your device. A photo you measure on is kept in
-  FoldForm's temporary folder only while you measure: it goes when you
-  choose another or clear it, and iOS empties that folder on its own. A
-  photo you place in a design becomes part of that project and is saved
-  with it (and sent with it, if you share the project); FoldForm keeps no
-  other copy. iOS asks once before FoldForm may use the camera. The
-  [privacy policy](PRIVACY.md) says the rest.
+  so there the menu item says so. Import the STL in FoldForm on an iPad,
+  another iPhone or the computer and send that project to the iPhone Duo; a
+  part you have as a STEP file can be shared to it from the Files app (it
+  opens as a new project).
+- Everything stays on your device. While you measure, the photo and its
+  straightened picture are in FoldForm's temporary folder. They go when
+  you replace the photo or tap **New** (**Clear**, under the photo, only
+  removes the dimensions); the photos of a set of views and the last one
+  you took, for **Last photo**, stay until FoldForm closes. iOS also
+  empties that folder on its own. A photo you place in a design becomes
+  part of that project and is saved with it (and sent with it, if you
+  share the project); FoldForm keeps no other copy of it. iOS asks once
+  before FoldForm may use the camera. The [privacy policy](PRIVACY.md)
+  says the rest.
 
 ---
 

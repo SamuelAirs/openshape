@@ -1,8 +1,9 @@
 # FoldForm privacy policy
 
-_Last updated: 21 December 2026 (Measure: where a photo you measure on and a photo you place in a design are kept). Applies to FoldForm for iPhone and iPad
-(App Store and TestFlight) and FoldForm for Windows, version 0.2 and
-later._
+_Last updated: 21 December 2026 (Measure: where a photo you measure on and
+a photo you place in a design are kept, and what the log and the settings
+hold). Applies to FoldForm for iPhone and iPad (App Store and TestFlight)
+and FoldForm for Windows, version 0.2 and later._
 
 **In short: FoldForm does not collect, send or sell any information about
 you.** It has no account, no advertising, no analytics, no tracking and no
@@ -17,7 +18,7 @@ FoldForm stores only what it needs to work, on your own device:
 |---|---|---|
 | Your projects (`.openshape`) and exports (STL, 3MF, STEP) | FoldForm's folder, visible in the Files app (*On My iPhone / On My iPad → FoldForm*; exports in its *Exports* folder). A project you open from elsewhere (iCloud Drive, another app, a Mail attachment) is copied into this folder and the copy is what FoldForm changes | wherever you save them |
 | Recovery copies of unsaved work (so a crash does not lose it) | the app's private data folder (*Library/Application Support*) | `%LOCALAPPDATA%\OpenShape\OpenShape\recovery\` |
-| A log of what the app did, for troubleshooting: the version, the graphics chip it draws with, the names and folders of files you opened, saved, exported or shared (and the kind of destination you picked in the share sheet, such as AirDrop or Mail, never the recipient), the steps you applied and the messages it showed you | *FoldForm → Logs → openshape.log* in the Files app | `%LOCALAPPDATA%\OpenShape\OpenShape\logs\openshape.log` |
+| A log of what the app did, for troubleshooting: the version, the graphics chip it draws with, the names and folders of files you opened, saved, exported or shared (and the kind of destination you picked in the share sheet, such as AirDrop or Mail, never the recipient), the steps you applied, sizes and readings from Measure (never a picture) and the messages it showed you | *FoldForm → Logs → openshape.log* in the Files app | `%LOCALAPPDATA%\OpenShape\OpenShape\logs\openshape.log` |
 | Settings: preferences, the list of recent projects, the view's projection, on Windows the window's position | the app's private settings (*Library/Preferences*) | the registry, `HKEY_CURRENT_USER\Software\OpenShape\OpenShape` |
 
 - A project file contains your model, its history, a small preview picture
@@ -45,40 +46,45 @@ FoldForm's **Measure** tools measure real things with your device. All of
 it happens on your device; nothing is uploaded, kept by us or shared:
 
 - **Photo**: a photo you take with the camera or choose from your photo
-  library is copied into FoldForm's temporary folder, and the straightened
-  picture FoldForm makes from it is written there too, so that you can
-  measure on them. FoldForm removes them when you choose another photo,
-  clear it or remove its view (the last photo taken stays until the next
-  one, for the *Last photo* overlay), and removes what is left when it
-  quits. iOS usually ends an app without letting it tidy up, so photos from
-  your last session can still be in that temporary folder afterwards; iOS
-  empties the folder on its own, and may do so at any time. On Windows the
-  photo is read where it is, and only the straightened picture is written
-  to the temporary folder (`%TEMP%\measure`). FoldForm reads only the
-  photo you pick (the system's photo picker shows your library; FoldForm
-  sees nothing else in it). iOS asks once whether FoldForm may use the
-  camera; you can change that in *Settings → FoldForm*. On iPhone and iPad,
-  Apple's Vision framework finds the reference card or sheet of paper in
-  the photo on your device.
+  library (on Windows, a picture file you open) is copied into FoldForm's
+  temporary folder, and the straightened picture FoldForm makes from it is
+  written there too, so that you can measure on them. FoldForm removes
+  both when you replace the photo or tap **New** (**New photo** on a wide
+  screen). Two kinds stay longer: the photos you keep as views of a set,
+  for as long as they are in it, and the last photo you took, which the
+  camera's **Last photo** shows until you take the next one. When FoldForm
+  quits it removes what is left. iOS usually ends an app without letting
+  it tidy up, so photos from your last session can still be in that
+  temporary folder afterwards; iOS empties the folder on its own, and may
+  do so at any time. On Windows the folder is `%TEMP%\measure`; after a
+  crash its files stay there until you delete them. FoldForm reads only
+  the photo you pick (the system's photo picker shows your library;
+  FoldForm sees nothing else in it). iOS asks once whether FoldForm may
+  use the camera; you can change that in *Settings → FoldForm*. On iPhone
+  and iPad, Apple's Vision framework finds the reference card or sheet of
+  paper in the photo on your device.
 - **A photo placed in a design** (*Place in design* and *Place views* in
   Measure; on Windows also *File → Add Reference Photo*): the picture
   becomes part of that project. It is saved in the project file and in the
   recovery copy of unsaved work, and it goes wherever you send the project.
   Deleting the photo in the Model panel and saving takes it out of the
-  project file. FoldForm keeps no other copy of it. (Test builds of
-  version 0.4 also left a copy of each placed photo in the app's private
-  data folder, *Library/Application Support*; FoldForm now removes those
-  copies when it starts.)
+  project file. Apart from the temporary pictures above, FoldForm keeps no
+  other copy of it. (Test builds of version 0.4 also left a copy of each
+  placed photo in the app's private data folder, *Library/Application
+  Support*; FoldForm now removes those copies when it starts.)
 - **Camera (AR)**: Apple's ARKit uses the camera (and the LiDAR scanner,
   where there is one) to find surfaces while the AR view is open. FoldForm
   keeps only the points you place and the lengths between them; no camera
   image is stored.
-- **Fold** and **Level**: the angle of the iPhone Duo's hinge and the
-  direction of gravity from the motion sensors are read only while those
-  tools are open, to show angles; they are not stored (iOS needs no
-  permission for them).
-- **Measurements** you keep (a name, a value, which tool made it) and the
-  scale you checked with a card are stored in FoldForm's settings on your
+- **Fold** and **Level**: while Measure is open, FoldForm reads the angle
+  of the iPhone Duo's hinge and the direction of gravity from the motion
+  sensors, to show angles (and, in FoldForm's camera, how level you hold
+  the phone). The readings are not kept, apart from a few lines in the log
+  on your device (the first reading, a calibration). iOS needs no
+  permission for them.
+- **Measurements** you keep (a name, a value, which tool made it and
+  when), the scale you checked with a card, and the calibrations of the
+  Level and of the Fold's gap are stored in FoldForm's settings on your
   device.
 
 **Deleting your data:** delete a project or export like any other file (in
