@@ -750,8 +750,11 @@ void MeasureController::forgetFile(const QString& file)
     // at the end).
     if (file.isEmpty() || !madeFiles_.contains(file) || fileInViews(file) || file == lastCameraPhoto_)
         return;
-    madeFiles_.removeAll(file);
-    QFile::remove(file);
+    // Windows does not remove a file that is being read (a view's small
+    // picture loading): it stays on the list then, and the destructor
+    // removes it.
+    if (QFile::remove(file) || !QFileInfo::exists(file))
+        madeFiles_.removeAll(file);
 }
 
 void MeasureController::keepCameraPhoto(const QString& file)
@@ -823,6 +826,8 @@ void MeasureController::adoptPickedFile(const QString& file, double focal35mm)
     };
     auto result = std::make_shared<Result>();
     const QString copy = folder + QStringLiteral("/photo_%1_%2.jpg").arg(QCoreApplication::applicationPid()).arg(++fileCounter_);
+    // On the list before it is written: a quit meanwhile removes it too.
+    madeFiles_ << copy;
     const auto detect = devices_.detectRectangle;
     runPhotoWork(
         [result, file, folder, copy, detect] {
@@ -852,14 +857,14 @@ void MeasureController::adoptPickedFile(const QString& file, double focal35mm)
             if (detect)
                 result->corners = detect(result->file);
         },
-        [this, result, file] {
+        [this, result, file, copy] {
             photoBusy_ = false;
+            if (!result->copied)
+                forgetFile(copy); // none was needed, or it could not be written whole
             if (!result->error.isEmpty()) {
                 setPhotoError(result->error);
                 return;
             }
-            if (result->copied)
-                madeFiles_ << result->file;
             if (photoFile_ != result->file && photoFile_ != file)
                 forgetFile(photoFile_);
             photoFile_ = result->file;
@@ -940,6 +945,7 @@ bool MeasureController::straighten()
     };
     auto result = std::make_shared<Result>();
     const QString out = photoFolder() + QStringLiteral("/straight_%1_%2.png").arg(QCoreApplication::applicationPid()).arg(++fileCounter_);
+    madeFiles_ << out; // before it is written, as in adoptPickedFile
     const QString file = photoFile_;
     const measure::PlaneRectifier rect = *rectifier;
     runPhotoWork(
@@ -972,11 +978,10 @@ bool MeasureController::straighten()
         [this, result, out] {
             photoBusy_ = false;
             if (!result->error.isEmpty()) {
-                QFile::remove(out);
+                forgetFile(out);
                 setPhotoError(result->error);
                 return;
             }
-            madeFiles_ << out;
             forgetFile(std::exchange(straightFile_, out));
             straightUrl_ = QUrl::fromLocalFile(out);
             straightSize_ = QSizeF(result->view.width, result->view.height);

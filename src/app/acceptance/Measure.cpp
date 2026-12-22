@@ -1897,6 +1897,18 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
             m.removeMeasurement(e.toMap().value(QStringLiteral("id")).toString());
         m.setDevices(ui::platformMeasureDevices());
         m.setClock(nullptr);
+        // A quit while an opened photo is still being copied into the
+        // temporary folder (what the app measures on is an upright copy):
+        // the controller waits for the copy and removes it.
+        const QDir folder(QStandardPaths::writableLocation(QStandardPaths::TempLocation) + QStringLiteral("/measure"));
+        const QStringList copies{QStringLiteral("photo_%1_*.jpg").arg(QCoreApplication::applicationPid())};
+        const QStringList before = folder.entryList(copies, QDir::Files);
+        auto* fresh = new ui::MeasureController(&r.app());
+        fresh->loadPhoto(QUrl::fromLocalFile(st->photo));
+        const bool busy = fresh->photoBusy();
+        delete fresh;
+        const QStringList after = folder.entryList(copies, QDir::Files);
+        r.check(busy && after == before, say("quit: a photo still being copied leaves no file behind"), after.join(QStringLiteral(", ")));
         st->dir.reset();
     });
     return steps;
