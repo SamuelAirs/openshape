@@ -436,8 +436,8 @@ Use `OpenShape-<version>-windows-x64-setup.exe` from a GitHub Release (or
 ## FoldForm 0.3.3: the basket (the Duo, with the Pencil)
 
 0.3.3 is 0.3.2 (the section below) and the answers to the owner's
-recordings of his basket on build 68. The same list in the vault's
-`DuoApps/FoldForm/FoldForm tests.md`, "Next build" (all but the Flipper).
+recordings of his basket on build 68. The owner's own list has
+the same, "Next build" (all but the Flipper).
 
 1. **A slot in a hollow part.** Open the basket (or Shell a box with its
    top open and cut a few slots through a wall). Hold the Pencil still on
@@ -454,8 +454,8 @@ recordings of his basket on build 68. The same list in the vault's
 ## FoldForm 0.3.2: selecting, the view, a hole made larger (the Duo, with the Pencil)
 
 Only a device can say whether these feel right: the PC checks them with
-synthetic finger and Pencil events at the Duo's sizes. The owner's list
-with boxes to tick is the vault's `DuoApps/FoldForm/FoldForm tests.md`.
+synthetic finger and Pencil events at the Duo's sizes. The owner
+has the same list with boxes to tick in his own notes.
 
 1. **Several faces, with the Pencil as you use it.** Open the Electronics
    box or the Honeycomb organizer. Tap a small face, then three more, some

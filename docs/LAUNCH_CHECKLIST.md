@@ -78,8 +78,8 @@ and Fold were to ship unmarked (PROJECT_STATUS.md, the reports of
 **Where you were (2026-11-13):** 0.3.1 is on the App Store (released
 2026-11-06). **0.3.2** (selecting several faces, the view turning all the
 way round, a hole made larger, the Pencil's fixes) is tagged `v0.3.2`; its
-build number and your list to tick are in the vault's
-`DuoApps/FoldForm/FoldForm tests.md`. When its Gates pass, tell the App
+build number and your list to tick are in your own
+notes. When its Gates pass, tell the App
 Store chat "submit FoldForm 0.3.2 with build N"; What's New is in
 docs/APP_STORE.md. The lines below are the launch's history.
 

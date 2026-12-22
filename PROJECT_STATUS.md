@@ -405,8 +405,9 @@ documents.
   sketches, bodies, the samples, Preferences, About, the purchase sheet; at
   the sizes of an iPhone SE, an iPhone, the Duo's two displays, an iPad and
   the desktop). A program compared them with 2026-12-19's: outside Measure
-  nothing differs but a fading message, a date, the commit in About and
-  what lies under the pointer. Three small things in them, none in the way
+  nothing differs but a fading message, a date, the commit in About,
+  what lies under the pointer, and the keypad beside a photo's Set scale
+  card, which in some runs lies over its buttons (TD-189, older). Three small things in them, none in the way
   of anything, are in TD-188.
 - **The package**: `License gate: PASS`, 272 files, 195 MB, 25 MSYS2
   packages. **The installer** as a test build (45 MB), and **its test: 42
@@ -433,16 +434,16 @@ a release", step 4, and the whole on-screen run of the build folder).
    git status -sb                          # "## polish...origin/polish [ahead N]" and nothing under it
    git rev-parse origin/polish             # 2395827...: nobody pushed in between
    git commit --allow-empty -m "0.4.0: tested whole on the PC; GitHub compiles it" -m "Co-Authored-By: Claude Code <noreply@anthropic.com>"
-   if git log -1 --format=%B | grep -q -i -E '\[(skip ci|ci skip|no ci|skip actions|actions skip|testflight)\]'; then echo "STOP: do not push this"; else echo "the message is clean"; fi
-   git push origin polish
+   if git log -1 --format=%B | grep -q -i -E '\[(skip ci|ci skip|no ci|skip actions|actions skip|testflight)\]'; then echo "STOP: do not push this"; else git push origin polish; fi
    sleep 60; gh run list --commit "$(git rev-parse HEAD)"    # two runs, CI and iPad
    python scripts/dev/ci_status.py watch HEAD                # returns when the first of the two is done
    python scripts/dev/ci_status.py watch HEAD                # at once again, for the other
    python scripts/dev/ci_status.py status HEAD               # both "completed success"
-   python scripts/dev/ci_status.py report <the iPad run's id>   # "License gate: PASS"; "Upload to TestFlight" skipped
+   python scripts/dev/ci_status.py report "$(gh run list --workflow ipad.yml --branch polish --limit 1 --json databaseId --jq '.[0].databaseId')"   # "License gate: PASS"; "Upload to TestFlight" skipped
    ```
 
-   The fifth line must say "the message is clean". The push starts CI
+   The fifth line pushes only a clean message; if it says STOP, change the
+   message first. The push starts CI
    (Windows and macOS, compile only: 20 and 8 minutes on 2026-12-19) and
    iPad (the iOS archive, about 40 minutes when its libraries' cache has
    expired; it takes a build number and uploads nothing). (`watch` waits
@@ -498,11 +499,11 @@ report, and steps 3 and 4 of the 2026-12-19 list.)
    sed -i -E "s/^## 0\.4\.0 \([0-9-]+\)$/## 0.4.0 ($day)/" CHANGELOG.md
    git diff --stat                         # CHANGELOG.md alone, one line changed
    git commit -am "CHANGELOG: 0.4.0 dated $day, for its tag"
-   if git log -1 --format=%B | grep -q -i -E '\[(skip ci|ci skip|no ci|skip actions|actions skip|testflight)\]'; then echo "STOP: do not tag this commit"; else echo "the message is clean"; fi
-   git push origin polish                  # documents only: starts no run
+   if git log -1 --format=%B | grep -q -i -E '\[(skip ci|ci skip|no ci|skip actions|actions skip|testflight)\]'; then echo "STOP: do not tag this commit"; else git push origin polish; fi   # documents only: starts no run
    ```
 
-   The fifth line must say "the message is clean". (If the heading has
+   The fifth line pushes only a clean message; if it says STOP, go no
+   further. (If the heading has
    today's date already there is nothing to commit: add `--allow-empty`,
    so that the tag never lands on a `[skip ci]` commit.)
 
@@ -530,7 +531,7 @@ report, and steps 3 and 4 of the 2026-12-19 list.)
 
    ```bash
    python scripts/dev/ci_status.py status v0.4.0             # "RUN iPad #N [id]" and "RUN Release #M [id]", both "completed success"
-   python scripts/dev/ci_status.py report <the iPad run's id>   # its notices: "build N from v0.4.0 uploaded", "License gate: PASS"
+   python scripts/dev/ci_status.py report "$(gh run list --workflow ipad.yml --branch v0.4.0 --limit 1 --json databaseId --jq '.[0].databaseId')"   # its notices: "build N from v0.4.0 uploaded", "License gate: PASS"
    gh release view v0.4.0 --json isDraft,isPrerelease,assets # not a draft, a pre-release, OpenShape-0.4.0-ios-sources.tar among the assets
    ```
 
@@ -548,7 +549,8 @@ report, and steps 3 and 4 of the 2026-12-19 list.)
    If that last line names a run, stop: leave `main` where it is until that
    is understood. (A run on `polish` uploads nothing, one on `main` uploads
    to TestFlight; it would be a build of 0.4.1 by then, not a second one of
-   0.4.0.)
+   0.4.0. Since `dc53072` a push of `main` without `[skip ci]` would start
+   Release as well, which publishes nothing from a branch.)
 
 6. And `main`, as a command of its own, only when the last line of step 5
    named no run:
@@ -863,9 +865,8 @@ SDK; **License gate: PASS (15/15)**; "Upload to TestFlight" skipped, so
 nothing new is on TestFlight). The commit after it changes only this
 page, which starts no run. The tag's build will get a number above 73.
 
-**Not verified: any device.** Sam's notes (`DuoApps/FoldForm/FoldForm
-tests.md` in his vault, read on 2026-12-19) have no tick on any 0.4.0
-Measure box, and every 0.4.0 build is "Not tried on a device" there; his
+**Not verified: any device.** Sam's own test list (read on 2026-12-19) has
+no tick on any 0.4.0 Measure box, and every 0.4.0 build is "Not tried on a device" there; his
 "really good" is his word to the coordinator. Fold, Level and Camera
 (ARKit) in particular have no recorded verdict.
 
@@ -989,8 +990,8 @@ real-UI run 4623/4623 checks in 53 scenarios (18 minutes); the release build aga
 **Not tried on a device.**
 
 **Next.** On Sam's "ship 0.3.3": `main` to this branch, push, CI, then the
-tag `v0.3.3`; its iPad run names the App Review build (the vault's Board,
-test list and an Inbox line for the App Store chat carry it). Then his
+tag `v0.3.3`; its iPad run names the App Review build (the owner's own
+lists carry it). Then his
 round (0.3.2's Gates and the basket's checks) and "submit FoldForm 0.3.3
 with build N" to the App Store chat. Then `polish` takes `main` again.
 
@@ -1042,7 +1043,7 @@ real-UI run 6082/6082 in 63 scenarios). On "Yes wait for 0.3.3" 0.3.2 was
 not submitted: **0.3.3** (`v0.3.2` with these fixes, not Part height) is
 tagged from `release-0.3.3` (`main` = `v0.3.3` = `80509c3`). On "Ship and
 send" this branch went to TestFlight (`[testflight]`); its build number and
-0.3.3's are in the vault's test list and on the Board. `main` (0.3.3) is
+0.3.3's are in the owner's own test list. `main` (0.3.3) is
 not merged into this branch yet: do that before 0.4.0 goes into `main`.
 
 **Height** (2026-11-14, Sam: "I'd like to be able to measure the height
@@ -1078,8 +1079,7 @@ right after a tag) is this branch: push nothing more to `main` as 0.3.2
 once that version is in review, because App Store Connect takes no further
 builds of it and the upload would fail.
 
-**The owner's lists** are in the vault: `DuoApps/FoldForm/FoldForm
-tests.md`, the 0.3.2 round first (its boxes marked Gate decide the
+**The owner's lists** are his own notes, outside this repository: the 0.3.2 round first (its boxes marked Gate decide the
 submission) and the 0.4.0 Measure round after it (on build 64 until a newer
 0.4.0 build is sent). docs/MANUAL_TESTS.md has the same checks in the
 repo's words: the section "FoldForm 0.3.2" (1 to 6) is what the reports
@@ -1104,10 +1104,10 @@ tried on a device.**
 **Next.**
 1. His round on 0.3.2 and his word to the App Store chat. What's New is the
    `appstore:whats-new` block in docs/APP_STORE.md.
-2. His Measure round on the 0.4.0 build pushed today (the vault's list,
+2. His Measure round on the 0.4.0 build pushed today (his list,
    sections 10 to 18). It decides Measure's fixes; then `polish` into
    `main` as 0.4.0.
-3. Still his to answer: which lock he meant (the vault's list asks in its
+3. Still his to answer: which lock he meant (his list asks in its
    section 4).
 
 **Learned.** `scripts/dev/ci_status.py watch` was given a short commit id
@@ -1156,13 +1156,12 @@ real-UI run 4623/4623 checks in 53 scenarios (17 minutes); the release build aga
 
 **Shipping** (the owner: "Ship 0.3.2"): `main` goes on from the `v0.3.1`
 tag with this branch, then the tag `v0.3.2`; the tag's iPad run uploads the
-build for App Review and names its number (the vault's
-`DuoApps/FoldForm/FoldForm tests.md` and the Inbox line for the App Store
-chat carry it). The owner's list to tick is that note; submitting is his
+build for App Review and names its number (the owner's own test list
+carries it). The owner's list to tick is that note; submitting is his
 word to the App Store chat. `main` had one local, never-pushed commit
 raising its version to 0.4.0; it is kept as `backup/main-0.4.0-bump`.
 
-**Next.** His round on 0.3.2 (the Gates in the vault's list) and his word
+**Next.** His round on 0.3.2 (the Gates in his list) and his word
 to submit; a 0.4.0 TestFlight build from `polish` on his word; his Measure
 round; then `polish` into `main` as 0.4.0.
 ### Session report (2026-11-13, morning to noon): a new lead; selecting faces and turning the view (branch `polish`)
@@ -1170,8 +1169,7 @@ round; then `polish` into `main` as 0.4.0.
 **Where things stand.** FoldForm **0.3.1 (build 65) is on the App Store**
 (released 2026-11-06, https://apps.apple.com/app/id6816439422). `measure`
 is 0.4.0 with all of Measure; its **build 64** has been on TestFlight since
-2026-11-04 and the owner's round on it (the vault's `DuoApps/FoldForm/Measure
-tests (build 64).md`) has not come back: Measure is built and checked on the
+2026-11-04 and the owner's round on it has not come back: Measure is built and checked on the
 PC, and **not yet tested on a device** beyond his first looks. `main` is
 0.4.0 by its version only (`b981a6b`, local, never pushed). Nothing was
 committed between 2026-11-05 and this session.
@@ -1350,7 +1348,7 @@ the lambda-capture check (only the known `Duo.cpp:529`). Nothing new tried
 on a device yet: docs/MANUAL_TESTS.md, "FoldForm 0.4.0", items 1 to 10.
 
 **The shared PC:** since 23:15 heavy runs go through one lock in FoldForm's
-booked slots (the vault's `Shared/PC schedule.md`), `-j 10`, one at a time.
+booked slots, `-j 10`, one at a time.
 
 **Morning (2026-11-04), after build 62.** The owner's first look: "looking
 great". He asked for the ruler on the long side when the Duo is opened, and

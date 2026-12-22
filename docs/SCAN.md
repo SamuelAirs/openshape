@@ -24,7 +24,7 @@
 >   was never good on real photos on Sam's devices; nobody recorded what went wrong (no photos,
 >   no log), so start there: "Real photos on the desktop" below runs the engine on a folder of
 >   photos.
-> - **The device checks it had** (docs/MANUAL_TESTS.md 8, 17 and 20, the vault's test list 15):
+> - **The device checks it had** (docs/MANUAL_TESTS.md 8, 17 and 20, the owner's test list 15):
 >   a small box on white A4 or Letter paper on a darker table, 10 to 12 photos round it from
 >   about 45°: are the paper's corners right, does Build finish in a few seconds, do W x D x H
 >   match a ruler, Add to design; the same from the photo library; the same on a sheet torn off

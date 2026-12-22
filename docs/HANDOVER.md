@@ -32,12 +32,10 @@ this. The owner is Sam; he tests on an iPhone 16 Pro, an iPhone Duo and an iPad.
     1. Apple approves 0.3.0, and Sam presses Release.
     2. On Sam's "tag 0.3.1": the local suites, the `v0.3.1` tag and its push, and the GitHub
        release with the iOS sources (BUILDING.md, "Before tagging a release").
-    3. The tag build's number goes to the App Store chat (vault Inbox), which fills 0.3.1's
+    3. The tag build's number goes to the App Store chat, which fills 0.3.1's
        page and submits it on Sam's word.
   - **Not pushed:** the commits after `1be3626`, docs and screenshots only, so no build. They go up
     with the tag.
-  - **The vault:** `DuoApps/Board.md` has Sam's tasks, and `DuoApps/FoldForm/FoldForm handover.md` keeps
-    the short version.
 - **Earlier (the dates from here to 2026-11-02 came from a wrong clock):**
   - **TestFlight build 55** was 0.3.1 from main `e6576ff`:
     - the paywall leak closed (projects in subfolders count);
@@ -53,8 +51,7 @@ this. The owner is Sam; he tests on an iPhone 16 Pro, an iPhone Duo and an iPad.
   TD-158): on iOS File → Open is now Home, which lists the app folder's projects and its
   folders' (build 56). The black bars on the Duo: Qt kept the maximized window inside the safe
   areas; main.cpp sets `Qt::ExpandedClientAreaHint` on iOS (build 57, TD-150). The log's other
-  findings (pen mode on, Shell failures) are in `PROJECT_STATUS.md`. The vault's
-  `DuoApps/FoldForm/FoldForm handover.md` keeps the short version.
+  findings (pen mode on, Shell failures) are in `PROJECT_STATUS.md`.
   `scripts/dev/check_lambda_captures.py` flags `src/app/acceptance/Duo.cpp:400` (`st`, a
   `shared_ptr`): Apple Clang doesn't warn for it, and CI #64 compiled it.
 - **2026-11-02, evening (for build 58, not pushed when written):** build 55's five checks
@@ -65,7 +62,7 @@ this. The owner is Sam; he tests on an iPhone 16 Pro, an iPhone Duo and an iPad.
   `test_samples` fails when the two differ. They never count toward the free project.
 - **2026-11-03, night (for build 59, not pushed when written):** build 58 passed on Sam's Duo
   ("Everything is working!"). He asked for a loading screen and a polish pass ("especially
-  the file menu ... This should look premium"), and, in the vault Inbox before going to bed,
+  the file menu ... This should look premium"), and, in a note before going to bed,
   to keep going and make marketing material ("Download blender or whatever tools you need":
   not installed, since downloads need his word in the chat). Done: opens run in the background
   behind a loading card (TD-164); the lamp shade sample rebuilt so it opens in 2.3 s instead
@@ -74,8 +71,8 @@ this. The owner is Sam; he tests on an iPhone 16 Pro, an iPhone Duo and an iPad.
   `scripts/dev/marketing_samples.py` (`docs/marketing/samples/`). The lifecycle logging for
   TD-163 (`2d69a58`) goes up with it.
 - **2026-11-03, morning:** pushed on Sam's word (main `ab57b4b`); CI 68 and iPad run 59
-  passed, **build 59 is on TestFlight**, untested on a device (a Board task in the vault asks
-  Sam to try it). Blender 4.5 is in `~/Tools` (installed by the Inkfold chat; Sam: "It's
+  passed, **build 59 is on TestFlight**, untested on a device (Sam is asked
+  to try it). Blender 4.5 is in `~/Tools` (installed by the Inkfold chat; Sam: "It's
   already installed"): `tools/export_bodies` and `scripts/dev/marketing_blender.py` made
   `docs/marketing/blender/` (stills, the five together, turntables). Committed after
   `ab57b4b`, not pushed: a push of main makes a TestFlight build, so it waits for the next
