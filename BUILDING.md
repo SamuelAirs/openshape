@@ -387,12 +387,13 @@ in the repository root.
    powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\test-installer.ps1 -Setup build\installer-test\OpenShape-0.2.0-windows-x64-setup.exe -InstallDir build\installer-test\Programs\OpenShape -PackageDir dist\OpenShape -TestDesktopDir build\installer-test\desktop -Screenshot build\installer-test\installed.png -TestRunningApp
    ```
 
-   Verified 2026-09-25: 42/42 checks. The test installer puts its desktop
+   Verified 2026-12-21: 42/42 checks. The test installer puts its desktop
    shortcut into the given folder, not on the real desktop (where the
    owner's own `OpenShape.lnk` must stay untouched — the test checks that);
    `release.yml` does not run it (GitHub only compiles; checked
-   2026-12-21). The uninstaller's
-   temporary copy (`%TEMP%\~nsu*.tmp`) stays until Windows cleans up.
+   2026-12-21). The uninstaller's temporary copy (`%TEMP%\~nsu*.tmp`) and
+   the settings folder of the app that `-TestRunningApp` stops by force
+   (`%TEMP%\openshape-run-*`, under 1 MB) stay until Windows cleans up.
 
    **If it stops half way** it cleans nothing up, and the next run refuses
    ("... exists already"). What it leaves: the installed folder, the Apps &
@@ -436,8 +437,8 @@ in the repository root.
    $env:PATH = 'C:\Windows\System32'; dist\OpenShape\OpenShape.exe --acceptance build\acceptance-dist
    ```
 
-   Verified 2026-12-21, those three scenarios: 1059/1059 (before the plugin
-   was kept, 67 checks of `measure` failed).
+   Verified 2026-12-21: 6437/6437 checks in 63 scenarios, 25 minutes
+   (before the plugin was kept, 67 checks of `measure` failed).
 
 The version is `project(OpenShape VERSION ...)` in `CMakeLists.txt`. A tag
 `v<version>` pushed to GitHub runs `.github/workflows/release.yml`, which

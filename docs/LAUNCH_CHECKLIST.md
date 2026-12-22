@@ -19,15 +19,15 @@ them new instead, and says to check an important measurement another way:
 Apple does not take betas on the App Store (guideline 2.2). What is left,
 in order:
 
-1. **The last round, built and run on this PC** (the lead, when the PC is
-   free; PROJECT_STATUS.md's newest report has the list). The round of
-   2026-12-21: the Beta marks, the fix for the Windows release build, the
-   Level reading level on any edge with rotation locked, Measure laid out
-   for a phone held sideways, and smaller fixes from three reviews. It
-   builds, and the headless tests and Measure's own scenarios pass. Left:
-   the whole on-screen run, the Windows package, the installer and its
-   test; then, on your word, a push so that GitHub compiles it for the Mac
-   and iOS (it uploads nothing).
+1. **Your word to push** ("push FoldForm"), so that GitHub compiles it for
+   the Mac and iOS and makes the Windows release once as a trial (it
+   uploads and publishes nothing; PROJECT_STATUS.md's newest report has
+   the commands). The round of 2026-12-21 is built and tested whole on this
+   PC: the Beta marks, the fix for the Windows release build, the Level
+   reading level on any edge with rotation locked, Measure laid out for a
+   phone held sideways, a Windows package that opens photos, and smaller
+   fixes from three reviews. The headless tests, the whole on-screen run,
+   the installer's test and the packaged Windows app's own run all pass.
 2. **Your word to tag** ("tag FoldForm 0.4.0"). The lead dates the
    changelog, tags `v0.4.0` on `polish` and pushes the tag alone. The tag
    makes one iOS build and uploads it to TestFlight, and publishes the

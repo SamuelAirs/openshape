@@ -1,14 +1,15 @@
 # Project status
 
-_Last updated: 2026-12-21, evening (FoldForm 0.3.3 is on the App Store;
+_Last updated: 2026-12-21, night (FoldForm 0.3.3 is on the App Store;
 this branch, `polish`, is 0.4.0 with Measure and without Scan, not tagged.
-Its last round before the tag is **written, reviewed, built and run in
-part**: Fold, Level and Camera marked Beta on the owner's word, the Level
-reading level on any edge with rotation locked, Measure laid out for a
-phone held sideways, and the fix for the release build's stop. Still owed:
-the whole on-screen run, the Windows package, the installer and its test
-("The build stage: what is left" in the newest session report); then, each
-on the owner's word, the push for GitHub's compile and the tag). New here?
+Its last round before the tag is **written, reviewed, built and tested
+whole on this PC**: Fold, Level and Camera marked Beta on the owner's word,
+the Level reading level on any edge with rotation locked, Measure laid out
+for a phone held sideways, the fix for the release build's stop, and a
+Windows package that opens photos. Still owed, each on the owner's word:
+the push for GitHub's compile, the Windows release run by hand there, the
+tag, and his check of the tag's build ("What is left before the tag" in
+the newest session report)). New here?
 Read the three newest session reports under "Handoff", then BUILDING.md
 ("Windows" steps 3, 5 and 6, "What a push starts on GitHub", "Before
 tagging a release") and the first page of docs/LAUNCH_CHECKLIST.md;
@@ -189,13 +190,13 @@ universal iPhone/iPad app runs on the owner's devices through TestFlight;
 since 2026-10-30 it is built with the iOS 27.1 SDK for the iPhone Duo. A
 free App Store release with an in-app purchase (FoldForm 0.3.0) went out
 on 2026-11-06; **0.3.3 is the version on the App Store, and 0.4.0
-(Measure) is on `polish`, waiting for the rest of its build stage and the
-owner's word to tag** (the session reports of 2026-12-21, evening and
-morning, and of 2026-12-19).
+(Measure) is on `polish`, its build stage done on this PC, waiting for the
+owner's word to push and to tag** (the session reports of 2026-12-21,
+night and morning, and of 2026-12-19).
 
 ## Handoff: where we left off
 
-### Session report (2026-12-21, afternoon and evening): the last round before the tag, built, run in part and mended
+### Session report (2026-12-21, afternoon to night): the last round before the tag, built, tested whole and mended
 
 **Where it stands.** The afternoon wrote this round without a build (the
 PC was taken by other work). The evening compiled it for the first time:
@@ -203,10 +204,15 @@ nothing stopped either build, and the headless tests and the scenarios it
 changed passed. Two reviews (one of the code, one of the documents and the
 release order) and the first pictures then found more to mend, most of it
 in how Measure lays itself out on a phone held sideways. That was mended,
-built and run again the same evening. **Still owed before the tag: the
-whole on-screen run, the Windows package, the installer and its test; then,
-on the owner's word, the push for GitHub's compile** ("The build stage:
-what is left", below). None of this round was on a device.
+built and run again the same evening. The night ran the whole build stage
+on the result. **The on-screen run passed whole (6437 of 6437), and so did
+the headless tests, the package's license gate, the installer and its
+test. One thing had slipped past all of them: the packaged Windows app
+could open no photo (item 20). That is mended, and the packaged app has
+now passed the whole on-screen run itself (6437 of 6437).** Owed before the
+tag, each on the owner's word: the push for GitHub's compile, and the
+Windows release run by hand there ("What is left before the tag", below).
+None of this round was on a device.
 
 **Nothing is pushed, tagged, submitted, published or written to App
 Store Connect.** The commits are on this PC's `polish`, ahead of
@@ -334,6 +340,18 @@ second time (findings B1 to B7), and the release build's stop.
     stopped half way, and what waits for the owner's word. Then
     docs/MEASURE.md, the debt list, the manual tests, the development log
     and this page.
+20. `dc53072` **The Windows package opens photos.**
+    `scripts/package-windows.sh` removed every image plugin of Qt but
+    SVG's, as it did before Measure, when no part of the app read a
+    picture. Photo keeps each picture it opens as an upright JPEG copy, so
+    the packaged app could open none, a PNG included ("The photo couldn't
+    be copied for measuring."), and the tag's Release run would have
+    published that package. The script now keeps the JPEG plugin and stops
+    when it is missing; libjpeg-turbo comes into the package with it
+    (BSD-like: the license gate passes, and THIRD_PARTY.md has the line its
+    license asks for). It was found by reading the script after everything
+    had passed. BUILDING.md's list before a tag now has the packaged app's
+    own on-screen run, the one check that sees such a thing.
 
 No existing check or test was removed, skipped or loosened in either
 half. Known limits of this round: TD-184 (the Level's fold: a slope over
@@ -367,74 +385,92 @@ held sideways, the Camera on the Duo's outer display without LiDAR).
   ("Stand it on the same edge as before.").
 - `python scripts/dev/check_lambda_captures.py`: only the known line,
   `Duo.cpp:534` (and so exit code 1; Clang takes that line).
-  `python scripts/dev/check_appstore_texts.py`: 13 of 13.
+  `python scripts/dev/check_appstore_texts.py`: 13 of 13. Both once more
+  at the start of the night.
 
-**The build stage: what is left, in this order.** From Git Bash in the
-repository root, both MSYS2 bin folders first on `PATH` (BUILDING.md,
-"Release"). Both build trees are up to date; if anything outside the
-documents changed after `45ac7b2`, build both again and run the
-headless tests first:
+**The build stage, whole (the same PC, 19:24 to 21:13).** First on
+`38be478` (the app's code is that of `45ac7b2`; the commits between are
+documents), then on `dc53072`, which changes only the packaging script and
+documents.
+- **Both presets**, warnings as errors, no extra flag: nothing left to
+  compile (ninja's word). **Headless: 1008 of 1008** on the release build,
+  1007 of 1007 on the development build (it has no test of the own
+  OpenCASCADE); the release build's 1008 once more on `dc53072`.
+- **The whole on-screen run: 6437 of 6437 checks in 63 scenarios**, exit 0,
+  25.5 minutes (19:41 to 20:06; `build/acc-040b`, the log beside it). Qt's
+  warnings are the five kinds of 2026-12-19 and no new one; no photo file
+  was left behind.
+- **Its pictures** (568): all 199 of Measure's opened and looked at, every
+  tool at every size, and about a hundred of the rest (Home, the File menu,
+  sketches, bodies, the samples, Preferences, About, the purchase sheet; at
+  the sizes of an iPhone SE, an iPhone, the Duo's two displays, an iPad and
+  the desktop). A program compared them with 2026-12-19's: outside Measure
+  nothing differs but a fading message, a date, the commit in About and
+  what lies under the pointer. Three small things in them, none in the way
+  of anything, are in TD-188.
+- **The package**: `License gate: PASS`, 272 files, 195 MB, 25 MSYS2
+  packages. **The installer** as a test build (45 MB), and **its test: 42
+  of 42**, on the package before item 20 and again on the one after it.
+  Nothing of the test is left: no installed program, no Start-menu
+  shortcut, no file type; the owner's own desktop shortcut is untouched.
+- **The packaged app itself**, with nothing but Windows on `PATH`. Before
+  item 20: 742 of 809 in `measure` and `referencephoto`, 67 failed for want
+  of a photo. After it: **the whole run, 6437 of 6437**, 25 minutes
+  (`build/acc-040b-package`).
 
-```bash
-cmake --preset msys2-ucrt64-release -DOPENSHAPE_WARNINGS_AS_ERRORS=ON -DOPENSHAPE_BUILD_TOOLS=ON
-cmake --build build/msys2-ucrt64-release -j 10
-ctest --test-dir build/msys2-ucrt64-release -LE gui -j 8
-cmake --preset msys2-ucrt64 -DOPENSHAPE_WARNINGS_AS_ERRORS=ON -DOPENSHAPE_BUILD_TOOLS=ON
-cmake --build build/msys2-ucrt64 -j 10
-```
+**What is left before the tag, each on the owner's word.** From Git Bash in
+the repository root. If anything outside the documents changes after
+`dc53072`, the build stage comes first again (BUILDING.md, "Before tagging
+a release", step 4, and the whole on-screen run of the build folder).
 
-1. **The real-UI run**, whole: about 28 minutes; it takes the pointer, so
-   when nobody is at the PC. By arithmetic 6437 checks in 63 scenarios
-   (6103 on 2026-12-19).
+1. **The push, for GitHub's compile.** Every commit of this round carries
+   `[skip ci]`, and GitHub reads the newest commit of a push, so one more
+   goes on top: empty, with neither `[skip ci]` nor `[testflight]` anywhere
+   in its message.
 
    ```bash
-   ./build/msys2-ucrt64/bin/OpenShape.exe --acceptance build/acc-040b
+   git switch polish && git fetch origin
+   git status -sb                          # "## polish...origin/polish [ahead N]" and nothing under it
+   git rev-parse origin/polish             # 2395827...: nobody pushed in between
+   git commit --allow-empty -m "0.4.0: tested whole on the PC; GitHub compiles it" -m "Co-Authored-By: Claude Code <noreply@anthropic.com>"
+   if git log -1 --format=%B | grep -q -i -E '\[(skip ci|ci skip|no ci|skip actions|actions skip|testflight)\]'; then echo "STOP: do not push this"; else echo "the message is clean"; fi
+   git push origin polish
+   sleep 60; gh run list --commit "$(git rev-parse HEAD)"    # two runs, CI and iPad
+   python scripts/dev/ci_status.py watch HEAD                # returns when the first of the two is done
+   python scripts/dev/ci_status.py watch HEAD                # at once again, for the other
+   python scripts/dev/ci_status.py status HEAD               # both "completed success"
+   python scripts/dev/ci_status.py report <the iPad run's id>   # "License gate: PASS"; "Upload to TestFlight" skipped
    ```
 
-2. **Its pictures, looked at**: `measure_<tool>_<size>.png` and
-   `measurelevelcal_tight*.png` (the sizes `*_sideways` are new), and
-   whatever else the round could have touched.
-3. **The Windows package**: `bash scripts/package-windows.sh
-   build/msys2-ucrt64-release build/relcheck/OpenShape`, ending in
-   `License gate: PASS`.
-4. **The installer, as a test build**: `env
-   OPENSHAPE_TEST_DESKTOP_DIR=build/relcheck/desktop bash
-   scripts/windows/make-installer.sh build/relcheck/OpenShape
-   build/relcheck`. It must print `TEST BUILD: desktop shortcut goes to
-   ...`.
-5. **The installer test** (two minutes; it starts the app twice): the
-   PowerShell line in the morning's report below, on the setup just made.
-   Never on 0.3.0's setup, which lies in the same folder. If it stops half
-   way, BUILDING.md, "Installer test", says how to clear what it left.
-6. **The push, for GitHub's compile** (on the owner's word, as is step 7).
-   One commit of the results (this page) whose message has neither `[skip
-   ci]` nor `[testflight]` anywhere in it, then `git push origin polish`.
-   GitHub reads the newest commit of a push: every commit of this round
-   carries `[skip ci]`, so without a new one on top nothing would start.
-   (Seen here twice: `94eecb8`, 2026-11-02, and `ab57b4b`, 2026-11-03, were
-   each pushed over a `[skip ci]` commit and started CI and iPad.) The push
-   starts CI (Windows and macOS, compile only) and iPad (the iOS archive
-   and `License gate: PASS`; it takes a build number and uploads nothing).
-   `python scripts/dev/ci_status.py watch HEAD` returns when the first of
-   the two is done; start it again for the other. (Item 19 changed a
-   comment in `ci.yml`. Changes to the workflow files have gone up from
-   here before; should GitHub refuse this one, stop there and tell the
-   owner.)
-7. **The Windows release with GitHub's compiler**, before the tag: `gh
-   workflow run release.yml --ref polish` (about three quarters of an
-   hour; an artifact, nothing published). No Release run has compiled
-   Measure yet (`v0.3.3` has no `src/measure`), and the tag's run is the
-   one that publishes.
+   The fifth line must say "the message is clean". The push starts CI
+   (Windows and macOS, compile only: 20 and 8 minutes on 2026-12-19) and
+   iPad (the iOS archive, about 40 minutes when its libraries' cache has
+   expired; it takes a build number and uploads nothing). (`watch` waits
+   for a run that finishes after it was started: once `status` shows both
+   completed, it would never return.) (Seen here twice: `94eecb8`,
+   2026-11-02, and `ab57b4b`, 2026-11-03, were each pushed over a `[skip
+   ci]` commit and started both.) (Item 19 changed a comment in `ci.yml`.
+   Changes to the workflow files have gone up from here before; should
+   GitHub refuse this one, stop there and tell the owner.)
+2. **The Windows release with GitHub's compiler**, before the tag (about
+   three quarters of an hour; an artifact, nothing published). No Release
+   run has compiled Measure yet (`v0.3.3` has no `src/measure`), and the
+   tag's run is the one that publishes.
 
-(Should a push start nothing all the same, `gh workflow run ipad.yml --ref
+   ```bash
+   gh workflow run release.yml --ref polish
+   sleep 60; gh run list --workflow release.yml --branch polish --limit 1   # in progress, on the commit just pushed
+   python scripts/dev/ci_status.py watch HEAD                               # returns when it is done
+   ```
+
+(Should the push start nothing all the same, `gh workflow run ipad.yml --ref
 polish` compiles the iOS app by hand and uploads nothing. `ci.yml`, and with
 it the macOS build, has no run by hand.)
 
 **On the owner's words "tag FoldForm 0.4.0": the commands, in order.** Not
-before the build stage is green and its push has compiled on GitHub. From
-Git Bash in the repository root. (This replaces steps 2 to 4 of "The order
-from here" in the morning's report, and steps 3 and 4 of the 2026-12-19
-list.)
+before both steps above are green. From Git Bash in the repository root.
+(This replaces steps 2 to 4 of "The order from here" in the morning's
+report, and steps 3 and 4 of the 2026-12-19 list.)
 
 1. Where things are; nothing changes yet.
 
@@ -620,7 +656,7 @@ hint on an iPhone SE and the Duo folded, and the check done sideways there;
 the STL card on the Duo; a placed photo after the app was ended and started
 again.
 
-**For Sam (none of it holds up the build stage).**
+**For Sam (none of it holds up the tag).**
 - **The mark's look.** "Beta" is small and grey under the name, and a
   marked name sits a few points higher than Ruler and Photo beside it. In
   the pictures it reads well at every size.
@@ -680,7 +716,8 @@ OpenCASCADE, GCC 16.2.0, `-j 10`, 12:59 to 13:14; logs in
   user (the test refuses otherwise), and the owner's own desktop
   `OpenShape.lnk` exists (the test checks it stays). `build/relcheck` also
   holds 0.3.0's setup of 2026-10-31, which is **not** a test build: never
-  give that one to the test. 42 checks passed in earlier releases.
+  give that one to the test. 42 checks passed in earlier releases. (Run
+  that night on the newer setup: 42 of 42, the report above.)
 
 **The fix, not applied** (a build file: the next lead's change, on Sam's
 word; applied that afternoon as commit `796725f` and built that evening:
@@ -710,8 +747,9 @@ update from 2027-01-15).
 
 **The order from here** (replaces steps 2 and 3 of the 2026-12-19 list
 below; steps 4 to 6 there stand). Each on Sam's word. (Later that day:
-step 1 became "The build stage" in the report above, and steps 2 to 4 its
-"commands, in order". Where the two differ, the report above is right.)
+step 1 became "The build stage" and "What is left before the tag" in the
+report above, and steps 2 to 4 its "commands, in order". Where the two
+differ, the report above is right.)
 1. The fix above; the release build again with no extra flag; `ctest -LE
    gui`; package; installer; `test-installer.ps1`. Commit without `[skip
    ci]` and push `polish`: CI and iPad compile (the iPad run takes a
@@ -2511,7 +2549,7 @@ build, once the coordinator says to push):
 
 ## Tests currently passing
 
-1005/1005 headless (`ctest -LE gui`, 2026-12-19, `polish`: 0.4.0 without the Scan tab, the Measure store scenes); 1004/1004 (2026-11-13 night, `polish`: Sam's basket, the reveal, Photo's height); 999/999 the same afternoon (branch `polish`: 0.4.0 with Measure, the selection and view fixes and faces moving each their own way; 888/888 the same day for 0.3.2, branch `release-0.3.2`, without Measure; 972/972 on 2026-11-04, `measure`; 859/859 on 2026-11-03, `main` at 0.3.1 with the loading card; 858/858 on 2026-11-02; 855/855 on 2026-11-01; 844/844 for the `v0.3.0` code on 2026-10-31): GTest suites for core, geometry
+1008/1008 headless on the release build and 1007/1007 on the development build (`ctest -LE gui`, 2026-12-21, `polish`: the Level on any edge); 1005/1005 (2026-12-19, `polish`: 0.4.0 without the Scan tab, the Measure store scenes); 1004/1004 (2026-11-13 night, `polish`: Sam's basket, the reveal, Photo's height); 999/999 the same afternoon (branch `polish`: 0.4.0 with Measure, the selection and view fixes and faces moving each their own way; 888/888 the same day for 0.3.2, branch `release-0.3.2`, without Measure; 972/972 on 2026-11-04, `measure`; 859/859 on 2026-11-03, `main` at 0.3.1 with the loading card; 858/858 on 2026-11-02; 855/855 on 2026-11-01; 844/844 for the `v0.3.0` code on 2026-10-31): GTest suites for core, geometry
 (including text, construction geometry and loft), profiles, sketch model and
 solver (dragging, snapping and connecting), document, commands, project
 files, recovery copies and recent files, UI state, camera, picking, bodies
@@ -2526,7 +2564,7 @@ BRep fuzzing, inputs left untouched), and the interaction
 scripts; the license texts, the license gate's self-test and the iOS
 sources scripts.
 
-`acceptance_gui`: 6103/6103 checks through the real UI in 63 scenarios (2026-12-19, `polish` as 0.4.0 will be tagged, Scan's tab gone: 26 minutes); 6082/6082 checks through the real UI in 63 scenarios (2026-11-14, `polish` with Part height's label: 25 minutes); 6081/6081 (2026-11-13 night, `polish` with the basket's fixes, the reveal and Photo's height: 26 minutes); 6071/6072 (2026-11-13 afternoon, `polish` with the Pencil's changes and `main` merged in: 25 minutes; the one failure was a check in `measuredesign` that could not see the view turn, corrected and passed alone 113/113, so 6073 checks now); 6050/6050 in 62 scenarios that morning (26 minutes; ctest's limit for it is 45 minutes since that day, when a run first passed the old 25); 4623/4623 in 53 scenarios, 17 minutes, the same day for 0.3.2; 4452/4452 checks in 51 scenarios
+`acceptance_gui`: 6437/6437 checks through the real UI in 63 scenarios (2026-12-21, `polish` as 0.4.0 will be tagged: 26 minutes; the packaged Windows app 6437 of 6437); 6103/6103 (2026-12-19, `polish`, Scan's tab gone: 26 minutes); 6082/6082 checks through the real UI in 63 scenarios (2026-11-14, `polish` with Part height's label: 25 minutes); 6081/6081 (2026-11-13 night, `polish` with the basket's fixes, the reveal and Photo's height: 26 minutes); 6071/6072 (2026-11-13 afternoon, `polish` with the Pencil's changes and `main` merged in: 25 minutes; the one failure was a check in `measuredesign` that could not see the view turn, corrected and passed alone 113/113, so 6073 checks now); 6050/6050 in 62 scenarios that morning (26 minutes; ctest's limit for it is 45 minutes since that day, when a run first passed the old 25); 4623/4623 in 53 scenarios, 17 minutes, the same day for 0.3.2; 4452/4452 checks in 51 scenarios
 (2026-11-01, `main` at 0.3.1 with the Duo fixes: 907 s, past ctest's
 old 900 s timeout, now 1500 s)
 (`OpenShape.exe --acceptance <dir>`; names in the log's summary line and
@@ -2537,8 +2575,8 @@ under `src/app/acceptance/`). Build with `-DOPENSHAPE_WARNINGS_AS_ERRORS=ON`
 
 | Platform | Build | Tests | Runs |
 |---|---|---|---|
-| Windows 11 x64 (MSYS2 UCRT64, D3D11), dev build | ✅ | ✅ 1005/1005 (2026-12-19, `polish`) | ✅ 6103/6103 real-UI checks |
-| Windows 11 x64, release build (own OCCT) | ✅ | ✅ 583/583 | ✅ packaged app with only System32 on `PATH`; installer tests |
+| Windows 11 x64 (MSYS2 UCRT64, D3D11), dev build | ✅ | ✅ 1007/1007 (2026-12-21, `polish`) | ✅ 6437/6437 real-UI checks |
+| Windows 11 x64, release build (own OCCT) | ✅ | ✅ 1008/1008 (2026-12-21, `polish`) | ✅ packaged app with only System32 on `PATH`: 6437/6437 real-UI checks; installer test 42/42 |
 | GitHub Windows runner (`release.yml`) | ✅ | ✅ | ✅ silent installer test (Release #1) |
 | Linux | ⬜ | ⬜ | ⬜ |
 | macOS 15 (CI, Xcode 26.3, Metal) | ✅ | ✅ | ✅ screenshot; the full acceptance run passes in a 1024x653 window (CI #32) |
