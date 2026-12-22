@@ -1547,11 +1547,12 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
         auto& m = measureOf(r);
         st->before = m.straightSize().width() * m.straightMmPerPixel();
         r.check(r.app().document().references().empty(), say("place: no reference photo yet"));
+        r.app().setHomeVisible(true); // Home behind Measure, as when it was opened from there
         r.check(r.tapItem(QStringLiteral("measureAction_placeImage")), say("place: tap Place in design"));
     });
     wait(steps, 3);
     steps.push_back([&r, st] {
-        r.check(!shown(r, QStringLiteral("measureScreen")), say("place: the workspace closes into the design"));
+        r.check(!shown(r, QStringLiteral("measureScreen")) && !shown(r, QStringLiteral("homeScreen")), say("place: the workspace closes into the design, from Home too"));
         const auto& refs = r.app().document().references();
         r.check(refs.size() == 1, say("place: one reference photo"), QString::number(refs.size()));
         if (refs.size() != 1)
@@ -1594,6 +1595,7 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
                 say("camera: its width read out"), text(r, QStringLiteral("measureReadoutValue")));
         r.check(shown(r, QStringLiteral("measureReadoutItem_2")), say("camera: depth and height beside it"));
         r.screenshot(QStringLiteral("measure_camera_box_desktop"));
+        r.app().setHomeVisible(true); // Home behind Measure
         r.check(r.tapItem(QStringLiteral("measureAction_box")), say("camera: Make box"));
     });
     wait(steps, 1);
@@ -1604,7 +1606,7 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
     });
     wait(steps, 3);
     steps.push_back([&r] {
-        r.check(!shown(r, QStringLiteral("measureScreen")), say("camera: the workspace closes into the design"));
+        r.check(!shown(r, QStringLiteral("measureScreen")) && !shown(r, QStringLiteral("homeScreen")), say("camera: the workspace closes into the design, from Home too"));
         const double volume = r.app().bodyCount() == 1 ? r.bodyVolume() : 0;
         r.check(std::abs(volume - 600.0 * 400 * 750) < 1, say("camera: a 600 x 400 x 750 mm box body"), AcceptanceRunner::num(volume));
         if (r.app().bodyCount() == 1) {

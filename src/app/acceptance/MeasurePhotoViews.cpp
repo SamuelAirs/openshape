@@ -865,11 +865,12 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
         r.check(text(r, QStringLiteral("photoPlaceAll")).startsWith(QStringLiteral("Photos and 2 outlines")), say("place: photos and the two outlines offered"),
                 text(r, QStringLiteral("photoPlaceAll")));
         r.screenshot(QStringLiteral("measurephotoviews_place_sheet_desktop"));
+        r.app().setHomeVisible(true); // Home behind Measure, as when it was opened from there
         r.check(r.tapItem(QStringLiteral("photoPlaceAll")), say("tap Photos and 2 outlines as sketches"));
     });
     wait(steps, 4);
     steps.push_back([&r, st] {
-        r.check(!shown(r, QStringLiteral("measureScreen")), say("place: the workspace closes into the design"));
+        r.check(!shown(r, QStringLiteral("measureScreen")) && !shown(r, QStringLiteral("homeScreen")), say("place: the workspace closes into the design, from Home too"));
         const auto& refs = r.app().document().references();
         r.check(refs.size() == 2, say("place: two reference photos"), QString::number(refs.size()));
         // The pictures are in the project; no other copy is kept on the device.
