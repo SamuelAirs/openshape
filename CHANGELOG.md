@@ -3,7 +3,7 @@
 What changed in each release of OpenShape. The GitHub release notes show
 the section of their version (`.github/workflows/release.yml`).
 
-## 0.4.0 (2026-12-19)
+## 0.4.0 (2026-12-21)
 
 Everything in 0.3.3 below, and:
 
