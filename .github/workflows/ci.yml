@@ -1,5 +1,6 @@
 # Compiles only (the owner's decision, 2026-10-31: GitHub minutes are for
-# compiling; every test runs on the owner's PC before each push, CLAUDE.md).
+# compiling; every test runs on the owner's PC before a push: BUILDING.md,
+# "What a push starts on GitHub").
 # Windows: mirrors the build verified locally in BUILDING.md (MSYS2 UCRT64).
 # macOS: Apple Clang and Homebrew packages, which warn where GCC does not
 # (e.g. unused lambda captures). The iPad build is ipad.yml. Branch pushes

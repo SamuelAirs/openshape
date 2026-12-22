@@ -65,9 +65,9 @@ What is ready:
 - Files without dialogs where iOS has none: see "Files on iPhone and iPad"
   below.
 - CI (`.github/workflows/`):
-  - `ci.yml`, job `macos`: the Mac app with Apple Clang and Homebrew
-    packages, the headless tests, one Metal screenshot (summarized as
-    numbers by `scripts/ci/png_stats.py`) and the real-UI acceptance run.
+  - `ci.yml`, job `macos`: compiles the Mac app with Apple Clang and
+    Homebrew packages, warnings as errors. It runs no tests since
+    2026-10-31 (BUILDING.md, "What a push starts on GitHub").
   - `ipad.yml`: the iOS libraries (`scripts/ios/build-deps.sh`; cached),
     Qt 6.11.2 for iOS (`scripts/ios/install-qt.sh`; cached), an unsigned
     archive of the app (`scripts/ios/build-app.sh`), then signing and the
@@ -142,15 +142,15 @@ answers) is in the same checklist, [APP_STORE.md](APP_STORE.md).
 
 ## 2. Getting a new build onto the iPhone or iPad
 
-Every push to `main` that changes code runs `ipad.yml` (so does a commit
-whose message contains `[testflight]` on another branch); to run it by
-hand, e.g. right after adding the secrets: GitHub → Actions → **iPad** →
-**Run workflow** (branch `main`). With the secrets set, it uploads build
-number = the workflow's run number. Apple processes
-it (usually 5–30 minutes; an e-mail says when), then TestFlight on the
-iPhone and iPad offers **Install** / **Update**. TestFlight builds expire after 90
-days. The first run builds OpenCASCADE for iOS (about half an hour); later
-runs take its cached copy.
+Every push that changes code runs `ipad.yml` (and every tag). With the
+secrets set it uploads the build to TestFlight only from `main`, from a tag
+`v*`, or when the newest commit's message contains `[testflight]`. To run
+it by hand: GitHub → Actions → **iPad** → **Run workflow** (given `main` or
+a tag it uploads too). The build's number is the workflow's run number.
+Apple processes it (usually 5–30 minutes; an e-mail says when), then
+TestFlight on the iPhone and iPad offers **Install** / **Update**.
+TestFlight builds expire after 90 days. The first run builds OpenCASCADE
+for iOS (about half an hour); later runs take its cached copy.
 
 ## 3. Reading CI results (anyone, no sign-in)
 

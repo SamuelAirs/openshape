@@ -393,6 +393,14 @@ in the repository root.
    2026-12-21). The uninstaller's
    temporary copy (`%TEMP%\~nsu*.tmp`) stays until Windows cleans up.
 
+   **If it stops half way** it cleans nothing up, and the next run refuses
+   ("... exists already"). What it leaves: the installed folder, the Apps &
+   features entry and the `.openshape` file type (this user's registry
+   keys) and a Start-menu `OpenShape.lnk`. To clear it, from PowerShell
+   (Git Bash would turn `/S` into a path): `& <InstallDir>\Uninstall.exe
+   /S`, wait a few seconds, then `Remove-Item -Recurse <InstallDir>` if the
+   folder is still there (the test leaves a `user-file.txt` in it).
+
    The dialogs (license page, folder page, finish page checkboxes, "Run
    OpenShape", the "OpenShape is running" Retry box, the uninstaller's
    pages) are clicked through by UI Automation, without moving the mouse;
@@ -422,11 +430,15 @@ in the repository root.
    ```
 
 The version is `project(OpenShape VERSION ...)` in `CMakeLists.txt`. A tag
-`v<version>` pushed to GitHub runs `.github/workflows/release.yml`, which does
-all of the above and publishes a GitHub Release (pre-release for 0.x);
-manual runs and packaging changes on `main` only upload the files as a
-workflow artifact. (The setup file's name carries the version: adjust the
-installer-test commands above after a version change.)
+`v<version>` pushed to GitHub runs `.github/workflows/release.yml`, which
+does items 1, 3 and 4 above and the build of item 2 (the own OpenCASCADE,
+the release build, the package with its license gate, the installer, the
+zip and the checksums) and publishes a GitHub Release (pre-release for
+0.x). It runs no tests, no installer test and not the packaged app: those
+are done here, before the tag. Manual runs and packaging changes on `main`
+only upload the files as a workflow artifact. (The setup file's name
+carries the version: adjust the installer-test commands above after a
+version change.)
 
 Before tagging a release:
 1. Set the version in `CMakeLists.txt` and date the release's section in
@@ -443,14 +455,24 @@ Before tagging a release:
    (`python scripts/licenses/licenses.py check`, also run by ctest as
    `licenses_check`; see "The iOS app's licenses" below).
 4. GitHub only compiles (the owner's decision, 2026-10-31), so test the
-   release here first: build the release preset against the own
-   OpenCASCADE (`cmake --preset msys2-ucrt64-release && cmake --build
-   build/msys2-ucrt64-release && ctest --test-dir build/msys2-ucrt64-release
-   -LE gui`), package it into a scratch folder (`bash
-   scripts/package-windows.sh build/msys2-ucrt64-release
-   build/relcheck/OpenShape`), make its installer (`bash
-   scripts/windows/make-installer.sh build/relcheck/OpenShape
-   build/relcheck`) and run `scripts\windows\test-installer.ps1` on it.
+   release here first, configured as `release.yml` does it. Without
+   `-DOPENSHAPE_WARNINGS_AS_ERRORS=ON` (off by default; no preset sets it)
+   a warning that stops the tag's Release run passes here:
+
+   ```bash
+   cmake --preset msys2-ucrt64-release -DOPENSHAPE_WARNINGS_AS_ERRORS=ON -DOPENSHAPE_BUILD_TOOLS=ON
+   cmake --build build/msys2-ucrt64-release -j 10
+   ctest --test-dir build/msys2-ucrt64-release -LE gui -j 8
+   bash scripts/package-windows.sh build/msys2-ucrt64-release build/relcheck/OpenShape
+   env OPENSHAPE_TEST_DESKTOP_DIR=build/relcheck/desktop bash scripts/windows/make-installer.sh build/relcheck/OpenShape build/relcheck
+   ```
+
+   The last line makes a **test build** of the installer ("TEST BUILD: ..."):
+   the installer test refuses any other. Then run
+   `scripts\windows\test-installer.ps1` on it (item 5 above, with
+   `build\relcheck` in place of `build\installer-test` and
+   `build\relcheck\OpenShape` as `-PackageDir`).
+
    Then push the branch the release is on, wait for CI to compile (the
    iPad workflow's run of that push should say `License gate: PASS`), and
    push the tag `v<version>` alone (`git push origin v<version>`; never
@@ -478,8 +500,10 @@ Before tagging a release:
    TestFlight build of it; and App Store Connect takes no more builds of
    a version that is in review or released, so every later TestFlight
    upload from `main` would fail (docs/IPAD.md, "Reading CI results").
-   With `[skip ci]` on the newest commit neither push starts a run: `gh
-   run list --limit 3` shows none after each.
+   With `[skip ci]` on the newest commit neither push starts a run: a
+   minute after each, `gh run list --commit "$(git rev-parse HEAD)"` names
+   none. If the branch's push did start one, leave `main` where it is
+   until that is understood.
 
 Every Release run also downloads the source code of the LGPL libraries the
 package ships (`scripts/ci/mirror-sources.sh`: the MSYS2 source archives
@@ -513,15 +537,16 @@ then built in the run instead of restored from the cache; the owner approves
 each request, the workflow waits up to an hour each), other runs
 `test-signing`. `scripts/windows/use-signed.sh` accepts a returned file only
 if it is the sent file plus a signature (`scripts/windows/pe-signature.py`)
-and Windows accepts the signature, then updates `SHA256SUMS.txt`; the
-installer test runs on the signed installer.
+and Windows accepts the signature, then updates `SHA256SUMS.txt`. No
+installer test runs on the signed installer (GitHub runs none): after a
+signed release, install its setup once by hand.
 
 Every Release run (signed or not) also checks the release notes template in
 both variants, before the build, and runs the signature check's self-test
-on the packaged `OpenShape.exe`; on Windows, ctest runs both too
+on the packaged `OpenShape.exe`. On Windows, ctest runs both too
 (`release_notes_template`, needs bash; `release_pe_signature_selftest`,
-needs Python 3 and the app), so a broken template or check fails on a push,
-not an hour into a tag's release. By hand:
+needs Python 3 and the app), so the suite run here shows a broken template
+or check before a tag. A push does not: GitHub runs no ctest. By hand:
 
 ```bash
 bash scripts/ci/test-install-notes.sh                                           # the template, both variants (25 checks)
@@ -553,14 +578,25 @@ the test suite, which is run here before a push (step 3, and step 4 of
 - `release.yml` without publishing (its files as an artifact): a push to
   `main` that changes the packaging files (its `paths`), and a run by
   hand on a branch (`gh workflow run release.yml --ref <branch>`). Run by
-  hand on a tag it publishes. A push to `main` that changes
-  `attach-sources.yml` starts that workflow.
-- `[skip ci]` in the newest commit's message stops every run of that
-  push, a tag's too. Only the newest commit of a push is read: code
-  commits pushed under a newest commit that carries it are not compiled,
-  and commits that carry it are compiled when the newest one does not.
-- Results without a login: `python scripts/dev/ci_status.py status`,
-  `watch` or `report <run id>` (step 7).
+  hand on a tag it publishes.
+- `attach-sources.yml` run by hand for a tag attaches the source archives
+  to that tag's release, and makes the release (public, a pre-release)
+  when there is none. A push to `main` that changes that file starts it
+  too, for v0.1.0.
+- So these upload or publish, and wait for the owner's word: a push of
+  `main`, a `[testflight]` commit, a tag, `ipad.yml` by hand on `main` or a
+  tag, `release.yml` by hand on a tag, `attach-sources.yml`.
+- `[skip ci]` in the newest commit's message stops every run of that push
+  (GitHub's rule; it holds for a tag's commit as well, so keep the words
+  off one). Only the newest commit of a push is read: code commits pushed
+  under a newest commit that carries it are not compiled, and commits that
+  carry it are compiled when the newest one does not (seen here with
+  `94eecb8` on 2026-11-02 and `ab57b4b` on 2026-11-03: each was pushed over
+  a `[skip ci]` commit and started both workflows).
+- Results without a login: `python scripts/dev/ci_status.py status` (the
+  runs and jobs of a commit or tag, with each run's number and id),
+  `report <run id>` (its notices: the TestFlight build, the license gate)
+  or `watch` (step 7).
 
 Two traps, each of which has cost a release check or a build:
 - The release preset compiles at `-O3` and can stop where CI's preset
