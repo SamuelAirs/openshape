@@ -28,9 +28,12 @@ build (MSYS2's OCCT package) would also contain FFmpeg built with
 distributed; `scripts/windows/license-gate.sh` refuses it (docs/LICENSING.md).
 
 Transitive runtime dependencies of Qt and OCCT from MSYS2 (FreeType, HarfBuzz,
-ICU, zlib, libpng, PCRE2, GLib, ...) are listed with their license texts and
-the location of their exact source in `THIRD_PARTY_LICENSES.txt`, which
-`scripts/package-windows.sh` generates for every package.
+ICU, zlib, libpng, libjpeg-turbo, PCRE2, GLib, ...) are listed with their
+license texts and the location of their exact source in
+`THIRD_PARTY_LICENSES.txt`, which `scripts/package-windows.sh` generates for
+every package. libjpeg-turbo (in the Windows package since 0.4.0: Qt's JPEG
+plugin, for the photos Measure opens) asks for this line: this software is
+based in part on the work of the Independent JPEG Group.
 
 **Noto Sans** (the Noto Project Authors, <https://github.com/notofonts/latin-greek-cyrillic>)
 is in `resources/fonts/` (`NotoSans-Regular.ttf`, `NotoSans-Bold.ttf`,

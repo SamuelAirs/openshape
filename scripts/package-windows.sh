@@ -61,12 +61,16 @@ strip --strip-debug "$OUT_DIR/OpenShape.exe" "$OUT_DIR/libplanegcs.dll"
 # Qt libraries, plugins (platform, styles, image formats) and QML imports.
 windeployqt6 --qmldir src/ui/qml --no-translations --compiler-runtime "$OUT_DIR/OpenShape.exe" >/dev/null 2>&1
 
-# Trim what OpenShape does not use (each pulls in large codec/TLS libraries):
-# only the SVG image plugin is needed (window icon), only the Basic controls
-# style (NativeStyle serves the native Windows/macOS styles; checked by the
-# full acceptance run of the packaged app).
+# Trim what OpenShape does not use (each pulls in large codec/TLS libraries).
+# Two image plugins stay: SVG (window icon) and JPEG (Measure's Photo keeps
+# every picture it opens as an upright JPEG copy, and Add Reference Photo
+# takes JPEGs; PNG and BMP are built into Qt6Gui). Only the Basic controls
+# style is needed (NativeStyle serves the native Windows/macOS styles).
+# Nothing in the build folder's tests sees a file missing here: the packaged
+# app's own acceptance run does (BUILDING.md, "Release", item 6).
 rm -rf "$OUT_DIR"/{qmltooling,tls,networkinformation,generic} "$OUT_DIR/qml/QtQuick/NativeStyle"
-find "$OUT_DIR/imageformats" -iname '*.dll' ! -iname 'qsvg*.dll' -delete
+find "$OUT_DIR/imageformats" -iname '*.dll' ! -iname 'qsvg*.dll' ! -iname 'qjpeg*.dll' -delete
+[ -f "$OUT_DIR/imageformats/qjpeg.dll" ] || { echo "no JPEG plugin (qjpeg.dll) in $OUT_DIR/imageformats: Measure could open no photo"; exit 1; }
 for style in Imagine Material Universal Fusion FluentWinUI3 Windows; do
     rm -rf "$OUT_DIR/qml/QtQuick/Controls/$style"
     rm -f "$OUT_DIR"/Qt6QuickControls2"$style"*.dll

@@ -1347,3 +1347,10 @@ keeping:
 - **Two sentences of a privacy policy were wrong** because they were
   written from what the code should do. The claims were then checked by a
   small program that listed the folder.
+- **A package is a program of its own.** The Windows package had always left
+  out Qt's JPEG plugin (nothing needed it), and Measure keeps every photo it
+  opens as a JPEG copy. 1008 headless tests, 6437 on-screen checks, the
+  license gate and the installer test all passed; the packaged app could
+  open no photo at all. Only the app started from the package, with nothing
+  but Windows on `PATH`, shows such a thing. BUILDING.md described that run,
+  but not in its list before a tag; now it is there.

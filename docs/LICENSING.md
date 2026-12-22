@@ -96,12 +96,13 @@ built from it contains GPL libraries OpenShape never uses. Therefore:
   `libstdc++-6`, `libwinpthread-1`) is allowed by name; known GPL library
   names fail anywhere. A release build that fails the gate is not packaged.
 
-What the release contains (2026-09-25): OpenShape (MPL-2.0), OCCT (own
-build), PlaneGCS, and 24 MSYS2 packages — Qt (LGPL-3.0), ICU, FreeType (FTL),
+What the release contains (2026-12-21): OpenShape (MPL-2.0), OCCT (own
+build), PlaneGCS, and 25 MSYS2 packages — Qt (LGPL-3.0), ICU, FreeType (FTL),
 HarfBuzz, GLib, Graphite2, libintl and libiconv (LGPL-2.1), libzip, zlib,
-zstd, xz, bzip2, brotli, libpng, PCRE2, double-conversion, md4c, libb2 (all
-permissive) and the GCC runtime; the full list with licenses is the gate's
-report and THIRD_PARTY_LICENSES.txt.
+zstd, xz, bzip2, brotli, libpng, libjpeg-turbo (since 0.4.0, for the photos
+Measure opens), PCRE2, double-conversion, md4c, libb2 (all permissive) and
+the GCC runtime; the full list with licenses is the gate's report and
+THIRD_PARTY_LICENSES.txt.
 
 Obligations for the LGPL parts (OCCT, Qt, PlaneGCS, GLib, Graphite2,
 libintl, libiconv) and how the release meets them:

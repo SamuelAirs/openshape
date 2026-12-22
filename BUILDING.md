@@ -342,9 +342,10 @@ in the repository root.
    bash scripts/package-windows.sh build/msys2-ucrt64-release dist/OpenShape
    ```
 
-   → `dist/OpenShape/` (269 files, 158 MB, 45 s; the dev package of step 5
-   has 361 files, 291 MB). It ends with `License gate: PASS`; the report
-   lists the 24 bundled MSYS2 packages with their licenses.
+   → `dist/OpenShape/` (272 files, 195 MB on 2026-12-21, two to three
+   minutes; the dev package of step 5 had 361 files, 291 MB in September).
+   It ends with `License gate: PASS`; the report lists the 25 bundled MSYS2
+   packages with their licenses.
 
 4. **Installer, zip, checksums** (`pacman -S mingw-w64-ucrt-x86_64-nsis`; the
    zip uses MSYS2's Python):
@@ -421,13 +422,22 @@ in the repository root.
    Only the test-build check was added after that run (checked against a
    test and a release setup, not in a full run).
 
-6. **The packaged app's full acceptance run**, with nothing but Windows on
-   `PATH` (verified 2026-09-25: 174/174 checks — core, views, release — in
-   29 s). From PowerShell:
+6. **The packaged app's own acceptance run**, with nothing but Windows on
+   `PATH`. No other check sees a file that is missing from the package: the
+   headless tests and the on-screen run of step 3 use the build folder, with
+   MSYS2's libraries and every Qt plugin at hand, and the installer test
+   opens no photo. (On 2026-12-21 the package still left out Qt's JPEG
+   plugin, as before Measure: it passed everything else, and Photo could
+   open no picture.) Run it whole before a tag; it takes the pointer for
+   about 26 minutes. `--scenario measure,measurephotoviews,referencephoto`
+   is the part that works with photos, four minutes. From PowerShell:
 
    ```powershell
    $env:PATH = 'C:\Windows\System32'; dist\OpenShape\OpenShape.exe --acceptance build\acceptance-dist
    ```
+
+   Verified 2026-12-21, those three scenarios: 1059/1059 (before the plugin
+   was kept, 67 checks of `measure` failed).
 
 The version is `project(OpenShape VERSION ...)` in `CMakeLists.txt`. A tag
 `v<version>` pushed to GitHub runs `.github/workflows/release.yml`, which
@@ -471,7 +481,9 @@ Before tagging a release:
    the installer test refuses any other. Then run
    `scripts\windows\test-installer.ps1` on it (item 5 above, with
    `build\relcheck` in place of `build\installer-test` and
-   `build\relcheck\OpenShape` as `-PackageDir`).
+   `build\relcheck\OpenShape` as `-PackageDir`). Last, the packaged app's
+   own acceptance run (item 6 above, on `build\relcheck\OpenShape`): it is
+   the only check that sees a file missing from the package.
 
    Then push the branch the release is on, wait for CI to compile (the
    iPad workflow's run of that push should say `License gate: PASS`), and
