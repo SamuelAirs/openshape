@@ -906,8 +906,8 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
     // Sideways the outline's long side and the handle are on the screen.
     steps.push_back([&r] {
         applySize(r, kSe);
-        r.check(measureOf(r).calibrate(measure::kPlayingCard.longMm * kSePointsPerInch / 25.4, measure::kPlayingCard.longMm),
-                say("SE: the scale an iPhone SE has"), AcceptanceRunner::num(measureOf(r).pointsPerMm()));
+        const bool kept = measureOf(r).calibrate(measure::kPlayingCard.longMm * kSePointsPerInch / 25.4, measure::kPlayingCard.longMm);
+        r.check(kept, say("SE: the scale an iPhone SE has"), AcceptanceRunner::num(measureOf(r).pointsPerMm()));
     });
     wait(steps, 3);
     steps.push_back([&r] {
@@ -960,6 +960,13 @@ std::vector<AcceptanceRunner::Step> steps(AcceptanceRunner& r)
         }
         r.check(outside.isEmpty(), say("SE sideways: Cancel, Done, the instructions and the fine steps are on the screen"),
                 outside.join(QStringLiteral(", ")));
+        QStringList over;
+        for (const char* name : {"cardMinus", "cardPlus", "cardScaleText", "cardReset"}) {
+            QQuickItem* i = item(r, QString::fromLatin1(name));
+            if (i && i->isVisible() && sceneRect(i).intersects(sceneRect(item(r, QStringLiteral("cardSizeText")))))
+                over << QString::fromLatin1(name);
+        }
+        r.check(over.isEmpty(), say("SE sideways: the card's size is read clear of the fine steps"), over.join(QStringLiteral(", ")));
         r.screenshot(QStringLiteral("measure_card_se_sideways"));
         r.check(r.tapItem(QStringLiteral("cardCancel")), say("SE: Cancel"));
     });

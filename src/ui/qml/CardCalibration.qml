@@ -33,8 +33,9 @@ Rectangle {
     // instructions say that. Worked out from the window and the scale for
     // the usual three lines of instructions (10 + 54 + 16 above the outline,
     // 8 + 24 for its start and half the handle), not from their height now,
-    // which changes with what they say.
-    readonly property bool turnSideways: m ? area.vertical && cardLongMm * m.pointsPerMm + 32 > safeArea.height - top.height - 80
+    // which changes with what they say (nor from area.vertical, which follows
+    // that height: a binding loop, and a stale area after turning back).
+    readonly property bool turnSideways: m ? safeArea.height > safeArea.width && cardLongMm * m.pointsPerMm + 32 > safeArea.height - top.height - 80
                                            : false
 
     function open() {
@@ -135,6 +136,9 @@ Rectangle {
         // The fixed corner: centered across, near the start along.
         readonly property real ox: vertical ? Math.max(0, (width - w) / 2) : Math.max(8, Math.min(40, width - w - 52))
         readonly property real oy: vertical ? Math.max(8, Math.min(24, height - h - 52)) : Math.max(0, (height - h) / 2)
+        // On a phone held sideways the card's short side runs off the bottom:
+        // what is drawn on the outline moves up, clear of the fine steps.
+        readonly property real markShift: vertical ? 0 : Math.min(0, (height - h) / 2)
 
         Rectangle {
             id: outline
@@ -157,7 +161,7 @@ Rectangle {
             }
             Text {
                 anchors.centerIn: parent
-                anchors.verticalCenterOffset: area.vertical ? -24 : 0
+                anchors.verticalCenterOffset: area.vertical ? -24 : area.markShift
                 anchors.horizontalCenterOffset: area.vertical ? 0 : -60
                 text: "\u2660"
                 font.pixelSize: Math.min(parent.width, parent.height) * 0.28
@@ -168,7 +172,7 @@ Rectangle {
                 objectName: "cardSizeText"
                 anchors.centerIn: parent
                 // Upright, beside the pip.
-                anchors.verticalCenterOffset: area.vertical ? 30 : 0
+                anchors.verticalCenterOffset: area.vertical ? 30 : area.markShift
                 anchors.horizontalCenterOffset: area.vertical ? 0 : 30
                 text: calibration.m ? calibration.m.cardSizeText : ""
                 font.pixelSize: 13
