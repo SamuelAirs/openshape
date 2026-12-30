@@ -1,9 +1,16 @@
 # FoldForm
 
-**Direct-modeling CAD for makers and 3D printing.** Push and pull faces,
-sketch a profile and extrude it, and type exact sizes as you go, in the
-spirit of Shapr3D. Free and open source (MPL-2.0), built on the
-OpenCASCADE solid-modeling kernel.
+**CAD for 3D printing on iPhone, iPad and Windows.** Sketch an enclosure,
+type the exact hole spacing and export STL or 3MF for your slicer. Change
+a dimension later without rebuilding the part.
+
+**[Get FoldForm on the App Store](https://apps.apple.com/app/id6816439422)** ·
+[Download for Windows](https://github.com/SamuelAirs/openshape/releases)
+
+On iPhone and iPad, use every tool and export with one project for free.
+A one-time Unlimited Projects purchase lets you keep more. No subscription
+or account. FoldForm is open source (MPL-2.0) and uses the OpenCASCADE
+solid-modeling kernel.
 
 ![FoldForm with a small project box: rounded corners, 2 mm walls and a cable hole whose diameter is being typed](docs/images/hero.png)
 
@@ -12,7 +19,6 @@ corners rounded, the body shelled, a cable hole cut, and now the hole's
 diameter set to 10.4 mm for print clearance. Every step in the Model panel
 (right) can still be changed.*
 
-**[Download for Windows](https://github.com/SamuelAirs/openshape/releases)** ·
 [User guide](docs/USER_GUIDE.md) · [Build from source](BUILDING.md) ·
 [Report a bug](https://github.com/SamuelAirs/openshape/issues)
 
@@ -76,7 +82,7 @@ format (`.openshape`) keep that name.
 - Export STL or 3MF for your slicer (millimeters; 3MF keeps each body a
   separate object).
 
-**Measuring real things** (new in 0.4; [user guide](docs/USER_GUIDE.md#measuring-real-things-measure))
+**Measuring real things** (0.4 development version, outside the current iOS 0.3.3 release; [user guide](docs/USER_GUIDE.md#measuring-real-things-measure))
 - On iPhone and iPad, Measure makes the device a measuring tool: a ruler
   at true size on the screen, a level, sizes from a photo of a part beside
   a playing card or a sheet of paper (distances, circles, outlines and the
